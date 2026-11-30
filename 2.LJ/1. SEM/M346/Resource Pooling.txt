@@ -1,0 +1,5 @@
+Resource Pooling
+------------------
+- Hardware / Infrastruktur wird zwischen mehreren Kunden geteilt.
+- Rechenleistung wird Dynamisch zugeteilt da wo gerade benötigt wird.
+- Vorstellen wie ein Öffentliches Freibad
