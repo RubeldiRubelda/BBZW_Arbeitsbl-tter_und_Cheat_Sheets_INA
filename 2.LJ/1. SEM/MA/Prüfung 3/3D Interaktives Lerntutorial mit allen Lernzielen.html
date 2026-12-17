@@ -1,0 +1,3734 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="bauhaus">
+  <title>3D-Transformationen mit Würfeln — Interaktives Lerntutorial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Bauhaus style tokens */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+      --surface-white: #ffffff;
+
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --on-tertiary: #ffffff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Data & 3D scene tokens */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      --cube-face-top: #ffffff;
+      --cube-face-front: #f2ede5;
+      --cube-face-side: #dfd8cc;
+      --cube-face-stack: #ffd84d;
+      --garage-target: #0d683b;
+      --positive-bg: #dff2e8;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Bauhaus effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* 3. Shared foundation tokens */
+      --positive: #0d683b;
+      --warning: #7a5900;
+      --focus: #0055ff;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.5rem, 1.5rem + 4vw, 4.75rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 2vw, 2.65rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.55vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .hero-title {
+      font-size: var(--display-size);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      max-width: 18ch;
+    }
+
+    .hero-title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-xs);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+    }
+
+    .subhead {
+      font-size: var(--subhead-size);
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    .lede {
+      font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+      line-height: 1.5;
+      color: var(--on-surface);
+      max-width: 62ch;
+      margin: 0;
+    }
+
+    p {
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    .caption {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Labels & Kickers */
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--primary);
+      color: var(--on-primary);
+      margin-bottom: var(--space-sm);
+    }
+    .kicker--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+    .kicker--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--surface-white);
+      color: var(--on-surface);
+    }
+    .tag--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .tag--positive {
+      background: var(--positive-bg);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+
+    /* Bauhaus Blocks & Layout */
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+    .block--white {
+      background: var(--surface-white);
+    }
+    .block--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .block--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .block--blue h3,
+    .block--blue h4,
+    .block--blue p,
+    .block--blue .caption {
+      color: var(--on-tertiary);
+    }
+
+    .divider {
+      border: 0;
+      border-top: var(--rule-heavy);
+      margin: var(--space-xl) 0 var(--space-lg) 0;
+    }
+
+    .section-open {
+      border-top: var(--space-sm) solid var(--accent, var(--primary));
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .section-open--blue { --accent: var(--tertiary); }
+    .section-open--red { --accent: var(--secondary); }
+    .section-open--yellow { --accent: var(--primary-container); }
+    .section-open--black { --accent: var(--primary); }
+
+    .section-header-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .asymmetric-2-1 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .asymmetric-1-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Navigation strip */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      padding-top: var(--space-sm);
+      border-top: var(--border-thick);
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      color: var(--on-surface);
+      background: var(--surface-white);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      transform: translate(-1px, -1px);
+    }
+    .nav-link:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-white);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn--primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .btn--active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Form Controls & Inputs */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+    }
+    .coord-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(68px, 100px));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    label.field-label {
+      display: block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-sm);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      background: var(--surface-white);
+      border: var(--border-medium);
+      border-top-color: transparent;
+      border-left-color: transparent;
+      border-right-color: transparent;
+      border-bottom: var(--border-thick);
+      border-radius: 0;
+    }
+    select {
+      padding-right: var(--space-lg);
+      font-family: var(--font-body);
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-bottom-color: var(--tertiary);
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--tertiary);
+      cursor: pointer;
+    }
+
+    /* Feedback messages */
+    .feedback {
+      min-height: 1.5em;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      border-left: 5px solid var(--outline-variant);
+      background: var(--surface-white);
+    }
+    .feedback:empty {
+      display: none;
+    }
+    .feedback--success {
+      border-left-color: var(--positive);
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .feedback--error {
+      border-left-color: var(--error);
+      background: var(--surface-white);
+      color: var(--error);
+    }
+    .feedback--info {
+      border-left-color: var(--tertiary);
+      background: var(--surface-white);
+      color: var(--on-surface);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-white);
+      border: var(--border-thick);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--border-thick);
+    }
+    tbody td, tbody th {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      text-align: left;
+      vertical-align: middle;
+    }
+    tbody tr:last-child td,
+    tbody tr:last-child th {
+      border-bottom: 0;
+    }
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Key Figures */
+    .figure-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      border-top: var(--border-thick);
+      padding-top: var(--space-md);
+    }
+    .figure-tile {
+      border: var(--border-thick);
+      background: var(--surface-white);
+      padding: var(--space-md);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .figure-tile__label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .figure-tile__val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-xs) 0;
+    }
+
+    /* Matrix visual */
+    .matrix-eq {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-white);
+      border: var(--border-medium);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .matrix-box {
+      display: inline-grid;
+      gap: var(--space-xs) var(--space-md);
+      padding: var(--space-xs) var(--space-sm);
+      border-left: 3px solid var(--outline);
+      border-right: 3px solid var(--outline);
+      position: relative;
+      text-align: right;
+      font-weight: 600;
+    }
+    .matrix-box--3x3 {
+      grid-template-columns: repeat(3, minmax(2ch, auto));
+    }
+    .matrix-box--3x1 {
+      grid-template-columns: minmax(2ch, auto);
+    }
+
+    /* Canvases */
+    .viz-frame {
+      border: var(--border-thick);
+      background: var(--surface-white);
+      box-shadow: var(--offset-shadow);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .viz-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--border-thick);
+      padding-bottom: var(--space-sm);
+    }
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      background: var(--surface-white);
+      border: var(--border-medium);
+    }
+    .canvas-stage--compact {
+      min-height: 300px;
+    }
+    .canvas-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .canvas-stage--compact canvas {
+      min-height: 300px;
+    }
+    .canvas-stage canvas:active {
+      cursor: grabbing;
+    }
+    .canvas-stage canvas.static-canvas {
+      cursor: default;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--outline);
+      vertical-align: -2px;
+      margin-right: var(--space-xs);
+    }
+    .swatch--red { background: var(--data-1); }
+    .swatch--blue { background: var(--data-2); }
+    .swatch--yellow { background: var(--primary-container); }
+    .swatch--green { background: var(--garage-target); }
+    .swatch--black { background: var(--primary); }
+
+    /* Learning Objectives Checklist */
+    .lz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .lz-card {
+      border: var(--border-thick);
+      background: var(--surface-white);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .lz-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .lz-item {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      padding: var(--space-xs) 0;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .lz-item:last-child {
+      border-bottom: 0;
+    }
+    .lz-box {
+      width: 22px;
+      height: 22px;
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+    .lz-item.is-done .lz-box {
+      background: var(--positive);
+      color: var(--on-primary);
+      border-color: var(--positive);
+    }
+
+    /* Choice buttons (quizzes / reflection checks) */
+    .choice-grid {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .choice-btn {
+      width: 100%;
+      min-height: 44px;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      background: var(--surface-white);
+      color: var(--on-surface);
+      border: var(--border-medium);
+      box-shadow: var(--offset-shadow-sm);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .choice-btn:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .choice-btn.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .choice-btn.is-correct {
+      background: var(--positive-bg);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+    .choice-btn.is-wrong {
+      background: var(--surface-white);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    /* Collapsible details */
+    details.bauhaus-details {
+      border: var(--border-medium);
+      background: var(--surface-white);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.bauhaus-details summary {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    details.bauhaus-details[open] summary {
+      margin-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-xs);
+    }
+
+    /* Container queries */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 520px) {
+      .coord-inputs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .section-header-grid,
+      .asymmetric-2-1,
+      .asymmetric-1-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .canvas-stage {
+        min-height: 290px;
+      }
+      .canvas-stage canvas {
+        min-height: 290px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- HERO -->
+    <header class="section-open section-open--yellow">
+      <div class="section-header-grid">
+        <div style="display: grid; gap: var(--space-md);">
+          <div>
+            <span class="kicker kicker--yellow">Interaktives Lerntutorial · Lineare Algebra &amp; 3D-Geometrie</span>
+          </div>
+          <h1 class="hero-title">3D-Transformationen mit <mark>Würfeln</mark></h1>
+          <p class="lede">
+            Vom einzelnen Eckpunkt bis zur eigenen 3D-Form: Erkunde interaktiv, wie Verschieben, Strecken und
+            Vierteldrehungen die Koordinaten <span class="mono">(x, y, z)</span> verändern — und warum die
+            Reihenfolge der Schritte darüber entscheidet, ob du die Garage triffst.
+          </p>
+        </div>
+
+        <aside class="block block--yellow" aria-label="Lernfortschritt">
+          <div class="figure-tile__label" style="color: var(--on-primary-container);">Abgedeckte Lernziele</div>
+          <div class="figure-tile__val" id="total-progress-val">0 / 20</div>
+          <p class="caption" style="color: var(--on-primary-container);" id="total-progress-caption">
+            Löse die interaktiven Aufgaben in allen vier Kapiteln, um sämtliche 16 Pflicht- und 4 Bonusziele abzuhaken.
+          </p>
+          <div class="btn-row" style="margin-top: var(--space-md);">
+            <button type="button" class="btn" id="btn-reset-all" onclick="handleResetAll(this)">Fortschritt zurücksetzen</button>
+          </div>
+        </aside>
+      </div>
+
+      <nav class="chapter-nav" aria-label="Kapitelnavigation">
+        <a class="nav-link" href="#kapitel-0">0 · Grundlagen</a>
+        <a class="nav-link" href="#kapitel-1">1 · Parkiere den Würfel</a>
+        <a class="nav-link" href="#kapitel-2">2 · Ecke B berechnen</a>
+        <a class="nav-link" href="#kapitel-3">3 · Zwei Wege zur Garage</a>
+        <a class="nav-link" href="#kapitel-4">4 · Eigene 3D-Form</a>
+        <a class="nav-link" href="#kapitel-5">5 · Kurzcheck &amp; A6-Spick</a>
+      </nav>
+    </header>
+
+    <!-- LERNZIEL-MATRIX -->
+    <section aria-labelledby="lz-overview-title">
+      <div style="display: grid; gap: var(--space-md);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+          <h2 class="subhead" id="lz-overview-title">Alle 20 Lernziele im Überblick (Pflicht &amp; Freiwillig)</h2>
+          <span class="caption">Status aktualisiert sich automatisch beim Lösen der Aufgaben.</span>
+        </div>
+        <div class="lz-grid" id="lz-overview-grid"></div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- KAPITEL 0: GRUNDLAGEN -->
+    <section id="kapitel-0" class="section-open section-open--black" aria-labelledby="k0-title">
+      <div>
+        <span class="kicker">Kapitel 0 · Theorie-Merkblatt</span>
+        <h2 class="section-title" id="k0-title">Eine Ecke hat drei Koordinaten: (x, y, z)</h2>
+      </div>
+
+      <div class="asymmetric-2-1">
+        <div style="display: grid; gap: var(--space-md);">
+          <p>
+            Jeder Punkt im Raum wird durch drei Zahlen beschrieben: <strong>x</strong> und <strong>y</strong> zeigen in
+            zwei senkrechte Richtungen in der Bodenebene (in der <strong>Draufsicht</strong> zeigt +x nach rechts und
+            +y nach oben). Die dritte Zahl <strong>z</strong> gibt die Höhe über der Mitte an.
+          </p>
+          <p>
+            Schreibe diese drei Zahlen als Spalte, erhältst du einen <strong>Ortsvektor</strong>. So rechnet auch ein
+            neuronales Netz: Eine Matrix verarbeitet eine Spalte aus Eingabezahlen – jede Zeile der Matrix liefert
+            eine neue Ausgangskoordinate.
+          </p>
+
+          <div class="block block--white">
+            <h3 class="subhead" style="margin-bottom: var(--space-sm);">Schrittweise vom Ursprung O = (0, 0, 0) zur Ecke A = (1, 1, 1)</h3>
+            <div class="btn-row" style="margin-bottom: var(--space-md);">
+              <button type="button" class="btn btn--primary" onclick="setOriginStep(0)" id="origin-btn-0">Start O (0, 0, 0)</button>
+              <button type="button" class="btn" onclick="setOriginStep(1)" id="origin-btn-1">1 · +1 in x</button>
+              <button type="button" class="btn" onclick="setOriginStep(2)" id="origin-btn-2">2 · +1 in y</button>
+              <button type="button" class="btn" onclick="setOriginStep(3)" id="origin-btn-3">3 · +1 in z → A</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Schritt</th>
+                    <th scope="col">Bewegung ab O</th>
+                    <th scope="col" class="num">Erreichter Punkt</th>
+                  </tr>
+                </thead>
+                <tbody id="origin-step-table">
+                  <tr><td>Start</td><td>Ursprung in der Würfelmitte</td><td class="num mono">(0, 0, 0)</td></tr>
+                  <tr><td>1</td><td>1 Einheit in Richtung +x</td><td class="num mono">(1, 0, 0)</td></tr>
+                  <tr><td>2</td><td>1 Einheit in Richtung +y</td><td class="num mono">(1, 1, 0)</td></tr>
+                  <tr><td>3</td><td>1 Einheit nach oben (+z)</td><td class="num mono"><strong>(1, 1, 1) = A</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-frame">
+          <div class="viz-header">
+            <strong>3D-Weg zu A = (1, 1, 1)</strong>
+            <span class="tag tag--yellow" id="origin-step-badge">Schritt 3 · A(1, 1, 1)</span>
+          </div>
+          <div class="canvas-stage canvas-stage--compact">
+            <canvas id="canvas-origin" tabindex="0" aria-label="3D-Darstellung des Wegs vom Ursprung O zu Ecke A. Ziehen oder Pfeiltasten nutzen, um die Ansicht zu drehen."></canvas>
+          </div>
+          <div class="caption">Ziehe im Feld (oder nutze die Pfeiltasten), um die Perspektive zu drehen.</div>
+        </div>
+      </div>
+
+      <!-- Drei Basisoperationen -->
+      <div class="card-grid">
+        <article class="block block--white">
+          <span class="tag">1 · Verschieben</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">Vektor addieren</h3>
+          <p style="margin-top: var(--space-xs);">
+            Addiere den Verschiebungsvektor <span class="mono">(a, b, c)</span> zu jeder Ecke:
+            <span class="mono">(x + a, y + b, z + c)</span>. Form und Grösse bleiben erhalten. Ist
+            <span class="mono">c = 0</span>, bleibt die Höhe <span class="mono">z</span> gleich.
+          </p>
+        </article>
+
+        <article class="block block--white">
+          <span class="tag">2 · Strecken</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">Faktor in x-Richtung</h3>
+          <p style="margin-top: var(--space-xs);">
+            Multipliziere nur <span class="mono">x</span> mit dem Faktor <span class="mono">k</span>:
+            <span class="mono">(k·x, y, z)</span>. Bei <span class="mono">k = 2</span> wird aus dem Würfel ein
+            Quader mit doppelter Breite – auch negative x-Werte verdoppeln ihren Abstand zu 0.
+          </p>
+        </article>
+
+        <article class="block block--yellow">
+          <span class="tag">3 · Drehen (+90° um Z)</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">Drehmatrix &amp; Kurzregel</h3>
+          <p style="margin-top: var(--space-xs);">
+            In der Draufsicht dreht <span class="mono">+90°</span> gegen den Uhrzeigersinn um den Ursprung
+            <span class="mono">(0, 0)</span>:
+            <strong class="mono">(x, y, z) → (−y, x, z)</strong>. Die Höhe <span class="mono">z</span> bleibt
+            immer unverändert.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- KAPITEL 1: COLAB 1 - PARKIERE DEN WÜRFEL -->
+    <section id="kapitel-1" class="section-open section-open--blue" aria-labelledby="k1-title">
+      <div class="section-header-grid">
+        <div>
+          <span class="kicker kicker--blue">Kapitel 1 · Colab 1</span>
+          <h2 class="section-title" id="k1-title">Parkiere den Würfel!</h2>
+        </div>
+        <div class="block block--white" style="padding: var(--space-md);">
+          <div class="figure-tile__label">Lernziele Kapitel 1</div>
+          <div class="figure-tile__val" id="k1-progress-val">0 / 5</div>
+          <span class="caption">4 Pflichtaufgaben + 1 Bonus «Enge Garage»</span>
+        </div>
+      </div>
+
+      <p class="lede">
+        Startwürfel mit Mittelpunkt <span class="mono">(0, 0, 0)</span> und den markierten Ecken
+        <strong>A = (1, 1, 1)</strong> und <strong>B = (1, −1, −1)</strong>. Wähle eine Station, bediene die
+        Transformationen und prüfe jede Erkenntnis direkt unter dem 3D-Feld.
+      </p>
+
+      <!-- Station selector -->
+      <div class="btn-row" role="group" aria-label="Stationen in Colab 1">
+        <button type="button" class="btn btn--primary" id="c1-tab-0" onclick="setColab1Mission(0)">1.1 · Probefahrt</button>
+        <button type="button" class="btn" id="c1-tab-1" onclick="setColab1Mission(1)">1.2 · Drehen (90°)</button>
+        <button type="button" class="btn" id="c1-tab-2" onclick="setColab1Mission(2)">1.3 · Strecken (×2)</button>
+        <button type="button" class="btn" id="c1-tab-3" onclick="setColab1Mission(3)">1.4 · Parkiermission</button>
+        <button type="button" class="btn" id="c1-tab-4" onclick="setColab1Mission(4)">1.5 · Bonus: Enge Garage</button>
+      </div>
+
+      <div class="asymmetric-2-1">
+        <!-- Left: 3D Garage Canvas + Readout -->
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="viz-frame">
+            <div class="viz-header">
+              <div>
+                <strong id="c1-mission-title">1.1 · Probefahrt: Ansicht drehen vs. Würfel bewegen</strong>
+                <div class="caption" id="c1-mission-desc">Ziehe im 3D-Feld und beobachte, ob sich die Zahlen von A und B ändern.</div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" onclick="setColab1View('top')">Draufsicht</button>
+                <button type="button" class="btn" onclick="setColab1View('iso')">Startansicht</button>
+              </div>
+            </div>
+
+            <div class="canvas-stage">
+              <canvas id="canvas-c1" tabindex="0" aria-label="Interaktive 3D-Würfelgarage. Ziehen oder Pfeiltasten drehen die Kameraansicht."></canvas>
+            </div>
+
+            <div class="legend-bar">
+              <span><i class="swatch swatch--red" aria-hidden="true"></i>Ecke A</span>
+              <span><i class="swatch swatch--blue" aria-hidden="true"></i>Ecke B</span>
+              <span id="c1-legend-target"><i class="swatch swatch--green" aria-hidden="true"></i>Gestrichelte Ziel-Garage</span>
+              <label style="display: inline-flex; align-items: center; gap: var(--space-xs); cursor: pointer;">
+                <input type="checkbox" id="c1-show-ghost" checked onchange="drawColab1()"> Startwürfel einblenden
+              </label>
+            </div>
+          </div>
+
+          <!-- Readout table -->
+          <div class="block block--white">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+              <h3 class="subhead">Markierte Ecken (x, y, z)</h3>
+              <button type="button" class="btn" id="c1-all-corners-btn" onclick="toggleColab1AllCorners()">Alle 8 Ecken anzeigen</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Punkt</th>
+                    <th scope="col">Start</th>
+                    <th scope="col">Jetzt</th>
+                    <th scope="col" id="c1-goal-col">Ziel-Garage</th>
+                  </tr>
+                </thead>
+                <tbody id="c1-readout-body"></tbody>
+              </table>
+            </div>
+            <div id="c1-all-corners-panel" style="margin-top: var(--space-md);" hidden>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Ecke</th>
+                      <th scope="col">Start (x, y, z)</th>
+                      <th scope="col">Jetzt (x, y, z)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="c1-all-corners-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Controls & Learning Objective Verification -->
+        <div class="card-wrapper" style="display: grid; gap: var(--space-md);">
+          <div class="block">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+              <h3 class="subhead">Steuerung der Transformation</h3>
+              <button type="button" class="btn" onclick="resetColab1Controls()">Regler zurücksetzen</button>
+            </div>
+
+            <div style="display: grid; gap: var(--space-md);">
+              <!-- Rotation -->
+              <div class="field-group">
+                <label class="field-label" for="c1-axis">Drehachse &amp; Winkel</label>
+                <div class="field-row">
+                  <div style="flex: 1; min-width: 110px;">
+                    <select id="c1-axis" onchange="onColab1ControlChange()">
+                      <option value="z">Z-Achse (senkrecht)</option>
+                      <option value="x">X-Achse (rechts)</option>
+                      <option value="y">Y-Achse (tiefe)</option>
+                    </select>
+                  </div>
+                  <div class="btn-row">
+                    <button type="button" class="btn" onclick="setColab1Angle(0)" id="c1-ang-0">0°</button>
+                    <button type="button" class="btn" onclick="setColab1Angle(90)" id="c1-ang-90">+90°</button>
+                    <button type="button" class="btn" onclick="setColab1Angle(180)" id="c1-ang-180">180°</button>
+                    <button type="button" class="btn" onclick="setColab1Angle(-90)" id="c1-ang--90">−90°</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Scale -->
+              <div class="field-group">
+                <label class="field-label" for="c1-scale-slider">Strecken in x-Richtung: Faktor <span class="mono" id="c1-scale-val">1</span></label>
+                <input type="range" id="c1-scale-slider" min="1" max="3" step="0.5" value="1" oninput="onColab1ScaleSlider(this.value)">
+              </div>
+
+              <!-- Shift -->
+              <div class="field-group">
+                <span class="field-label">Verschieben (x, y, z)</span>
+                <div class="coord-inputs">
+                  <div>
+                    <label class="field-label" for="c1-shift-x">Δx: <span class="mono" id="c1-sx-val">0</span></label>
+                    <input type="range" id="c1-shift-x" min="-3" max="4" step="1" value="0" oninput="onColab1ShiftSlider('x', this.value)">
+                  </div>
+                  <div>
+                    <label class="field-label" for="c1-shift-y">Δy: <span class="mono" id="c1-sy-val">0</span></label>
+                    <input type="range" id="c1-shift-y" min="-3" max="4" step="1" value="0" oninput="onColab1ShiftSlider('y', this.value)">
+                  </div>
+                  <div>
+                    <label class="field-label" for="c1-shift-z">Δz: <span class="mono" id="c1-sz-val">0</span></label>
+                    <input type="range" id="c1-shift-z" min="-2" max="3" step="1" value="0" oninput="onColab1ShiftSlider('z', this.value)">
+                  </div>
+                </div>
+              </div>
+
+              <div class="caption">
+                Reihenfolge der Garage: erst <strong>Strecken</strong>, dann <strong>Drehen</strong>, danach <strong>Verschieben</strong>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Station-specific Check Card -->
+          <div class="block block--white" id="c1-task-card">
+            <span class="tag tag--blue" id="c1-task-tag">Lernziel-Check 1.1</span>
+            <h3 class="subhead" style="margin-top: var(--space-sm);" id="c1-task-prompt"></h3>
+            <div id="c1-task-interaction" style="margin-top: var(--space-md); display: grid; gap: var(--space-sm);"></div>
+            <div class="feedback" id="c1-task-feedback" style="margin-top: var(--space-sm);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- KAPITEL 2: COLAB 2 - WAS PASSIERT MIT ECKE B? -->
+    <section id="kapitel-2" class="section-open section-open--red" aria-labelledby="k2-title">
+      <div class="section-header-grid">
+        <div>
+          <span class="kicker">Kapitel 2 · Colab 2</span>
+          <h2 class="section-title" id="k2-title">Was passiert mit Ecke B?</h2>
+        </div>
+        <div class="block block--white" style="padding: var(--space-md);">
+          <div class="figure-tile__label">Lernziele Kapitel 2</div>
+          <div class="figure-tile__val" id="k2-progress-val">0 / 5</div>
+          <span class="caption">4 Pflichtaufgaben + 1 Bonusvektor</span>
+        </div>
+      </div>
+
+      <p class="lede">
+        Startpunkt für alle Aufgaben ist <strong>B = (1, −1, −1)</strong>. Berechne jede Bewegung zuerst auf Basis
+        der Regeln, trage deine Koordinaten ein und beobachte, wie sich der Würfel bei richtiger Rechnung bewegt.
+      </p>
+
+      <div class="asymmetric-1-2">
+        <!-- Left: Visual for B -->
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="viz-frame">
+            <div class="viz-header">
+              <strong>3D-Kontrolle für Ecke B</strong>
+              <span class="tag tag--yellow" id="c2-active-badge">Aufgabe 1 · Verschieben</span>
+            </div>
+            <div class="canvas-stage canvas-stage--compact">
+              <canvas id="canvas-c2" tabindex="0" aria-label="3D-Ansicht von Ecke B vor und nach der Transformation."></canvas>
+            </div>
+            <div class="legend-bar">
+              <span><i class="swatch swatch--black" aria-hidden="true"></i>Start B (1, −1, −1)</span>
+              <span><i class="swatch swatch--blue" aria-hidden="true"></i>Neues B</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" onclick="setColab2View('top')">Draufsicht</button>
+              <button type="button" class="btn" onclick="setColab2View('iso')">Startansicht</button>
+              <button type="button" class="btn" onclick="toggleColab2Compare()" id="c2-compare-btn">Mit Start vergleichen</button>
+            </div>
+          </div>
+
+          <!-- Comparison summary table -->
+          <div class="block block--white">
+            <h3 class="subhead" style="margin-bottom: var(--space-sm);">Ergebnis-Vergleich ab B = (1, −1, −1)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Aufgabe</th>
+                    <th scope="col" class="num">Vorher</th>
+                    <th scope="col" class="num">Nachher</th>
+                  </tr>
+                </thead>
+                <tbody id="c2-summary-body">
+                  <tr><td>1 · Verschieben (2, 0, 0)</td><td class="num mono">(1, −1, −1)</td><td class="num mono" id="c2-sum-0">?</td></tr>
+                  <tr><td>2 · Drehen (+90° um Z)</td><td class="num mono">(1, −1, −1)</td><td class="num mono" id="c2-sum-1">?</td></tr>
+                  <tr><td>3 · Strecken (Faktor 2 in x)</td><td class="num mono">(1, −1, −1)</td><td class="num mono" id="c2-sum-2">?</td></tr>
+                  <tr><td>Bonus · Ziel (−1, 1, 0)</td><td class="num mono">Vektor</td><td class="num mono" id="c2-sum-3">?</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Tasks 2.1 - 2.5 -->
+        <div style="display: grid; gap: var(--space-md);">
+          <!-- Task 2.1: Verschieben -->
+          <article class="block block--white" id="c2-card-0">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="tag">Aufgabe 1 · Verschieben</span>
+              <span class="tag" id="c2-status-0">Offen</span>
+            </div>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Addiere den Vektor (2, 0, 0) zu B = (1, −1, −1)</h3>
+            <p class="caption" style="margin-top: var(--space-xs);">Rechne jede Koordinate einzeln: Start + Verschiebung.</p>
+            <div class="field-row" style="margin-top: var(--space-md);">
+              <div class="coord-inputs">
+                <div><label class="field-label" for="c2-0-x">x</label><input type="text" id="c2-0-x" inputmode="numeric"></div>
+                <div><label class="field-label" for="c2-0-y">y</label><input type="text" id="c2-0-y" inputmode="numeric"></div>
+                <div><label class="field-label" for="c2-0-z">z</label><input type="text" id="c2-0-z" inputmode="numeric"></div>
+              </div>
+              <button type="button" class="btn btn--primary" onclick="checkColab2Task(0)">Prüfen</button>
+              <button type="button" class="btn" onclick="toggleHint('c2-hint-0')">Tipp zeigen</button>
+            </div>
+            <p class="caption" id="c2-hint-0" hidden style="margin-top: var(--space-sm);">Tipp: Nur die erste Zahl ändert sich: x = 1 + 2. Übernimm y und z.</p>
+            <div class="feedback" id="c2-fb-0" style="margin-top: var(--space-sm);"></div>
+          </article>
+
+          <!-- Task 2.2: Drehen mit Drehmatrix Zeile für Zeile -->
+          <article class="block block--white" id="c2-card-1">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="tag">Aufgabe 2 · Drehen (+90° um Z)</span>
+              <span class="tag" id="c2-status-1">Offen</span>
+            </div>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Berechne B nach der Vierteldrehung Zeile für Zeile mit der Matrix</h3>
+
+            <div class="matrix-eq" style="margin-top: var(--space-sm);">
+              <div class="matrix-box matrix-box--3x3" aria-label="Drehmatrix für +90 Grad um die z-Achse">
+                <span>0</span><span>−1</span><span>0</span>
+                <span>1</span><span>0</span><span>0</span>
+                <span>0</span><span>0</span><span>1</span>
+              </div>
+              <span>·</span>
+              <div class="matrix-box matrix-box--3x1" aria-label="Vektor B">
+                <span>1</span>
+                <span>−1</span>
+                <span>−1</span>
+              </div>
+              <span>=</span>
+              <div class="matrix-box matrix-box--3x1" aria-label="Zeilenweise Rechnung">
+                <span>0·1 + (−1)·(−1) + 0·(−1)</span>
+                <span>1·1 + 0·(−1) + 0·(−1)</span>
+                <span>0·1 + 0·(−1) + 1·(−1)</span>
+              </div>
+            </div>
+
+            <div class="field-row" style="margin-top: var(--space-md);">
+              <div class="coord-inputs">
+                <div><label class="field-label" for="c2-1-x">Zeile 1 (x')</label><input type="text" id="c2-1-x" inputmode="numeric"></div>
+                <div><label class="field-label" for="c2-1-y">Zeile 2 (y')</label><input type="text" id="c2-1-y" inputmode="numeric"></div>
+                <div><label class="field-label" for="c2-1-z">Zeile 3 (z')</label><input type="text" id="c2-1-z" inputmode="numeric"></div>
+              </div>
+              <button type="button" class="btn btn--primary" onclick="checkColab2Task(1)">Prüfen</button>
+              <button type="button" class="btn" onclick="toggleHint('c2-hint-1')">Tipp zeigen</button>
+            </div>
+            <p class="caption" id="c2-hint-1" hidden style="margin-top: var(--space-sm);">Tipp: Zeile 1 ergibt −y = (−1)·(−1) = +1. Zeile 2 ergibt x, Zeile 3 übernimmt z.</p>
+            <div class="feedback" id="c2-fb-1" style="margin-top: var(--space-sm);"></div>
+          </article>
+
+          <!-- Task 2.3: Strecken -->
+          <article class="block block--white" id="c2-card-2">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="tag">Aufgabe 3 · Strecken</span>
+              <span class="tag" id="c2-status-2">Offen</span>
+            </div>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Strecke in x-Richtung mit Faktor 2 ab B = (1, −1, −1)</h3>
+            <div class="field-row" style="margin-top: var(--space-md);">
+              <div class="coord-inputs">
+                <div><label class="field-label" for="c2-2-x">x</label><input type="text" id="c2-2-x" inputmode="numeric"></div>
+                <div><label class="field-label" for="c2-2-y">y</label><input type="text" id="c2-2-y" inputmode="numeric"></div>
+                <div><label class="field-label" for="c2-2-z">z</label><input type="text" id="c2-2-z" inputmode="numeric"></div>
+              </div>
+              <div style="min-width: 190px; flex: 1;">
+                <label class="field-label" for="c2-2-same">Welche Koordinaten bleiben gleich?</label>
+                <select id="c2-2-same">
+                  <option value="">Bitte wählen…</option>
+                  <option value="yz">y und z bleiben gleich</option>
+                  <option value="xz">x und z bleiben gleich</option>
+                  <option value="xy">x und y bleiben gleich</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn--primary" onclick="checkColab2Task(2)">Prüfen</button>
+            </div>
+            <div class="feedback" id="c2-fb-2" style="margin-top: var(--space-sm);"></div>
+          </article>
+
+          <!-- Task 2.4: Reflexion zu Colab 2 -->
+          <article class="block block--yellow" id="c2-card-ref">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="tag">Abschlussfragen zu B</span>
+              <span class="tag" id="c2-status-4">Offen</span>
+            </div>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Drehung erkennen &amp; konstante Höhe erklären</h3>
+            <div style="display: grid; gap: var(--space-md); margin-top: var(--space-sm);">
+              <div>
+                <label class="field-label" for="c2-ref-q1">1. Welche Koordinate bleibt bei allen drei Aufgaben gleich und warum?</label>
+                <select id="c2-ref-q1">
+                  <option value="">Bitte wählen…</option>
+                  <option value="z">z = −1 bleibt gleich, weil keine Aufgabe in z-Richtung bewegt oder streckt.</option>
+                  <option value="x">x = 1 bleibt gleich, weil sich die Breite nie ändert.</option>
+                  <option value="y">y = −1 bleibt gleich, weil die Drehung y nicht verändert.</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="c2-ref-q2">2. Bei der Drehung ist x vorher 1 und nachher 1. Woran erkennst du trotzdem die Drehung?</label>
+                <select id="c2-ref-q2">
+                  <option value="">Bitte wählen…</option>
+                  <option value="y-change">Die y-Koordinate wechselt von −1 auf +1; in der Draufsicht wandert B ein Viertel weiter.</option>
+                  <option value="same-point">B hat sich nicht bewegt, sondern nur der ganze Würfel wurde grösser.</option>
+                  <option value="z-change">Die Höhe z steigt von −1 auf +1.</option>
+                </select>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" onclick="checkColab2Reflection()">Antworten prüfen</button>
+              </div>
+            </div>
+            <div class="feedback" id="c2-fb-4" style="margin-top: var(--space-sm);"></div>
+          </article>
+
+          <!-- Task 2.5: Bonus -->
+          <article class="block block--white" id="c2-card-3">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="tag tag--yellow">Bonus · freiwillig</span>
+              <span class="tag" id="c2-status-3">Offen</span>
+            </div>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">B soll bei (−1, 1, 0) landen. Welcher Verschiebungsvektor führt von (1, −1, −1) dorthin?</h3>
+            <p class="caption" style="margin-top: var(--space-xs);">Rechne für jede Koordinate: Ziel minus Start.</p>
+            <div class="field-row" style="margin-top: var(--space-md);">
+              <div class="coord-inputs">
+                <div><label class="field-label" for="c2-3-x">Δx</label><input type="text" id="c2-3-x" inputmode="numeric"></div>
+                <div><label class="field-label" for="c2-3-y">Δy</label><input type="text" id="c2-3-y" inputmode="numeric"></div>
+                <div><label class="field-label" for="c2-3-z">Δz</label><input type="text" id="c2-3-z" inputmode="numeric"></div>
+              </div>
+              <button type="button" class="btn btn--primary" onclick="checkColab2Task(3)">Vektor prüfen</button>
+            </div>
+            <div class="feedback" id="c2-fb-3" style="margin-top: var(--space-sm);"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- KAPITEL 3: COLAB 3 - ZWEI WEGE ZUR GARAGE -->
+    <section id="kapitel-3" class="section-open section-open--yellow" aria-labelledby="k3-title">
+      <div class="section-header-grid">
+        <div>
+          <span class="kicker kicker--yellow">Kapitel 3 · Colab 3</span>
+          <h2 class="section-title" id="k3-title">Zwei Wege zur Garage: Warum die Reihenfolge zählt</h2>
+        </div>
+        <div class="block block--white" style="padding: var(--space-md);">
+          <div class="figure-tile__label">Lernziele Kapitel 3</div>
+          <div class="figure-tile__val" id="k3-progress-val">0 / 5</div>
+          <span class="caption">Weg 1, Weg 2, Skizzenvergleich &amp; Rückwärts-Bonus</span>
+        </div>
+      </div>
+
+      <p class="lede">
+        Ecke <strong>A = (1, 1, 1)</strong> will zum grünen Zielring in der Garage bei <strong>(1, 0, 1)</strong>.
+        Beide Fahranweisungen verwenden dieselbe Vierteldrehung (<strong>+90° um z</strong>) und dieselbe Verschiebung
+        (<strong>(2, −1, 0)</strong>) – nur in umgekehrter Reihenfolge.
+      </p>
+
+      <!-- Mode Switch -->
+      <div class="btn-row" role="group" aria-label="Modus in Zwei Wege zur Garage">
+        <button type="button" class="btn btn--primary" id="c3-mode-1" onclick="setColab3Mode('weg1')">1 · Weg 1 (Erst drehen)</button>
+        <button type="button" class="btn" id="c3-mode-2" onclick="setColab3Mode('weg2')">2 · Weg 2 (Erst verschieben)</button>
+        <button type="button" class="btn" id="c3-mode-compare" onclick="setColab3Mode('compare')">3 · Vergleich beider Wege</button>
+        <button type="button" class="btn" id="c3-mode-bonus" onclick="setColab3Mode('bonus')">4 · Bonus: Rückwärts rechnen</button>
+      </div>
+
+      <div class="asymmetric-2-1">
+        <!-- Left: Synchronized Top-down Draufsicht (-3 to +4) + 3D View -->
+        <div class="viz-frame">
+          <div class="viz-header">
+            <strong id="c3-viz-title">Weg 1 · Zuerst +90° drehen, dann um (2, −1, 0) verschieben</strong>
+            <div class="btn-row">
+              <button type="button" class="btn" id="c3-step-back" onclick="stepColab3(-1)">← Schritt zurück</button>
+              <button type="button" class="btn btn--primary" id="c3-step-next" onclick="stepColab3(1)">Schritt zeigen →</button>
+              <button type="button" class="btn" onclick="stepColab3(0, true)">Start</button>
+            </div>
+          </div>
+
+          <div class="card-grid" style="gap: var(--space-md);">
+            <div>
+              <div class="caption" style="margin-bottom: var(--space-xs);"><strong>Draufsicht (x-y-Ebene, z = 1)</strong> · Drehbogen &amp; Verschiebungspfeil</div>
+              <div class="canvas-stage canvas-stage--compact">
+                <canvas id="canvas-c3-top" class="static-canvas" tabindex="0" aria-label="Koordinaten-Draufsicht von -3 bis +4 mit Start, Zwischenpunkt, Endpunkt, Drehbogen und Verschiebungspfeil."></canvas>
+              </div>
+            </div>
+            <div>
+              <div class="caption" style="margin-bottom: var(--space-xs);"><strong>3D-Ansicht</strong> · Würfel &amp; gestrichelte Garage</div>
+              <div class="canvas-stage canvas-stage--compact">
+                <canvas id="canvas-c3-3d" tabindex="0" aria-label="3D-Ansicht des Würfels und der Garage bei Zwei Wege zur Garage."></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="legend-bar">
+            <span><i class="swatch swatch--red" aria-hidden="true"></i>Weg 1 (Treffer)</span>
+            <span><i class="swatch swatch--blue" aria-hidden="true"></i>Weg 2 (Drehpfeil dreht mit)</span>
+            <span><i class="swatch swatch--green" aria-hidden="true"></i>Garagenziel (1, 0, 1)</span>
+          </div>
+
+          <!-- Path breadcrumb -->
+          <div class="figure-strip">
+            <div class="figure-tile">
+              <div class="figure-tile__label">A am Start</div>
+              <div class="figure-tile__val mono" style="font-size: 1.35rem;" id="c3-crumb-0">(1, 1, 1)</div>
+            </div>
+            <div class="figure-tile">
+              <div class="figure-tile__label">A nach Schritt 1</div>
+              <div class="figure-tile__val mono" style="font-size: 1.35rem;" id="c3-crumb-1">…</div>
+            </div>
+            <div class="figure-tile">
+              <div class="figure-tile__label">A nach Schritt 2</div>
+              <div class="figure-tile__val mono" style="font-size: 1.35rem;" id="c3-crumb-2">…</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Prediction & Verification Panel -->
+        <div style="display: grid; gap: var(--space-md);">
+          <!-- Weg 1 Check -->
+          <article class="block block--white" id="c3-panel-weg1">
+            <span class="tag tag--yellow">LZ 3.1 · Weg 1 prüfen</span>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Erst drehen (+90°), dann verschieben (2, −1, 0)</h3>
+            <p class="caption" style="margin-top: var(--space-xs);">Klicke zweimal auf «Schritt zeigen →», zeichne Drehbogen und Pfeil mit und trage beide Positionen ein.</p>
+            <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-md);">
+              <div>
+                <span class="field-label">A nach der Drehung</span>
+                <div class="coord-inputs">
+                  <div><label class="field-label" for="c3-w1-1x">x</label><input type="text" id="c3-w1-1x" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c3-w1-1y">y</label><input type="text" id="c3-w1-1y" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c3-w1-1z">z</label><input type="text" id="c3-w1-1z" inputmode="numeric"></div>
+                </div>
+              </div>
+              <div>
+                <span class="field-label">A nach der Verschiebung</span>
+                <div class="coord-inputs">
+                  <div><label class="field-label" for="c3-w1-2x">x</label><input type="text" id="c3-w1-2x" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c3-w1-2y">y</label><input type="text" id="c3-w1-2y" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c3-w1-2z">z</label><input type="text" id="c3-w1-2z" inputmode="numeric"></div>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--primary" onclick="checkColab3Weg(1)">Einträge prüfen</button>
+              </div>
+              <div class="feedback" id="c3-fb-1"></div>
+            </div>
+          </article>
+
+          <!-- Weg 2 Prediction Check -->
+          <article class="block block--white" id="c3-panel-weg2">
+            <span class="tag">LZ 3.2 · Weg 2 vorhersagen</span>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Erst verschieben (2, −1, 0), dann drehen (+90°)</h3>
+            <p class="caption" style="margin-top: var(--space-xs);">Berechne Zwischen- und Endpunkt im Kopf und prüfe, ob du richtig vorhergesagt hast.</p>
+            <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-md);">
+              <div>
+                <span class="field-label">Zwischenpunkt (nach Verschiebung)</span>
+                <div class="coord-inputs">
+                  <div><label class="field-label" for="c3-w2-1x">x</label><input type="text" id="c3-w2-1x" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c3-w2-1y">y</label><input type="text" id="c3-w2-1y" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c3-w2-1z">z</label><input type="text" id="c3-w2-1z" inputmode="numeric"></div>
+                </div>
+              </div>
+              <div>
+                <span class="field-label">Endpunkt (nach Drehung)</span>
+                <div class="coord-inputs">
+                  <div><label class="field-label" for="c3-w2-2x">x</label><input type="text" id="c3-w2-2x" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c3-w2-2y">y</label><input type="text" id="c3-w2-2y" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c3-w2-2z">z</label><input type="text" id="c3-w2-2z" inputmode="numeric"></div>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--primary" onclick="checkColab3Weg(2)">Vorhersage prüfen</button>
+              </div>
+              <div class="feedback" id="c3-fb-2"></div>
+            </div>
+          </article>
+
+          <!-- Compare Explanation -->
+          <article class="block block--yellow" id="c3-panel-compare">
+            <span class="tag">LZ 3.3 &amp; 3.4 · Vergleich erklären</span>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Warum sind (1, 0, 1) und (0, 3, 1) verschieden?</h3>
+            <p class="caption" style="color: var(--on-primary-container); margin-top: var(--space-xs);">
+              Achte in der Draufsicht auf den Verschiebungspfeil!
+            </p>
+            <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-sm);">
+              <div>
+                <label class="field-label" for="c3-cmp-hit">Welcher Weg trifft das Garagenziel (1, 0, 1)?</label>
+                <select id="c3-cmp-hit">
+                  <option value="">Bitte wählen…</option>
+                  <option value="weg1">Nur Weg 1 (erst drehen, dann verschieben)</option>
+                  <option value="weg2">Nur Weg 2 (erst verschieben, dann drehen)</option>
+                  <option value="both">Beide Wege treffen die Garage</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="c3-cmp-why">Weshalb ändert der Verschiebungspfeil bei Weg 2 seine Richtung?</label>
+                <select id="c3-cmp-why">
+                  <option value="">Bitte wählen…</option>
+                  <option value="rotates-vector">Weil der bereits verschobene Punkt gedreht wird – dadurch dreht sich der Vektor (2, −1) um +90° zu (1, 2) mit.</option>
+                  <option value="z-changes">Weil die z-Achse bei Weg 2 verschoben wird.</option>
+                  <option value="radius-changes">Weil ein Viertelkreis bei Weg 2 einen anderen Drehwinkel hat.</option>
+                </select>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" onclick="checkColab3Compare()">Vergleich auswerten</button>
+              </div>
+              <div class="feedback" id="c3-fb-compare"></div>
+            </div>
+          </article>
+
+          <!-- Bonus: Rückwärts rechnen -->
+          <article class="block block--white" id="c3-panel-bonus">
+            <span class="tag tag--yellow">LZ 3.5 · Bonus rückwärts</span>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Neuer Verschiebungsvektor für Weg 2</h3>
+            <p class="caption" style="margin-top: var(--space-xs);">
+              Ziel ist <strong>(1, 0, 1)</strong>. Drehe es im Geist um <strong>−90°</strong> zurück, dann subtrahiere Start
+              <strong>A = (1, 1, 1)</strong>. Teste deinen Vektor direkt in der Skizze!
+            </p>
+            <div class="field-row" style="margin-top: var(--space-sm);">
+              <div class="coord-inputs">
+                <div><label class="field-label" for="c3-bon-x">Δx</label><input type="text" id="c3-bon-x" inputmode="numeric"></div>
+                <div><label class="field-label" for="c3-bon-y">Δy</label><input type="text" id="c3-bon-y" inputmode="numeric"></div>
+                <div><label class="field-label" for="c3-bon-z">Δz</label><input type="text" id="c3-bon-z" inputmode="numeric"></div>
+              </div>
+              <button type="button" class="btn btn--primary" onclick="checkColab3Bonus()">In Weg 2 testen</button>
+            </div>
+            <div class="feedback" id="c3-fb-bonus" style="margin-top: var(--space-sm);"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- KAPITEL 4: COLAB 4 - EINE EIGENE 3D-FORM BEWEGEN -->
+    <section id="kapitel-4" class="section-open section-open--black" aria-labelledby="k4-title">
+      <div class="section-header-grid">
+        <div>
+          <span class="kicker">Kapitel 4 · Colab 4</span>
+          <h2 class="section-title" id="k4-title">Eine eigene 3D-Form bewegen: L aus vier Würfeln</h2>
+        </div>
+        <div class="block block--white" style="padding: var(--space-md);">
+          <div class="figure-tile__label">Lernziele Kapitel 4</div>
+          <div class="figure-tile__val" id="k4-progress-val">0 / 5</div>
+          <span class="caption">Mittelpunkte, Drehen, Verschieben, Stapel-Draufsicht &amp; Ursprung</span>
+        </div>
+      </div>
+
+      <p class="lede">
+        Drei Würfel der Kantenlänge 1 bilden unten (<strong>z = 0</strong>) ein L: <strong>A = (0, 0, 0)</strong>,
+        <strong>B = (1, 0, 0)</strong>, <strong>C = (1, 1, 0)</strong>. Der vierte Würfel <strong>D = (1, 1, 1)</strong>
+        steht direkt auf C. In der Draufsicht zählen wir daher nur drei Felder, sehen aber zwei Höhen auf einem Stapel!
+      </p>
+
+      <div class="btn-row" role="group" aria-label="Schritt der L-Form">
+        <button type="button" class="btn btn--primary" id="c4-stage-0" onclick="setColab4Stage(0)">1 · Startform (L)</button>
+        <button type="button" class="btn" id="c4-stage-1" onclick="setColab4Stage(1)">2 · Nach +90° Drehung</button>
+        <button type="button" class="btn" id="c4-stage-2" onclick="setColab4Stage(2)">3 · Nach Verschiebung (3, 1, 0)</button>
+        <button type="button" class="btn" id="c4-stage-3" onclick="setColab4Stage(3)">4 · Bonus: D über (0, 0, 1)</button>
+      </div>
+
+      <div class="asymmetric-2-1">
+        <!-- Left: 3D L-form + Draufsicht with Stack heights -->
+        <div class="viz-frame">
+          <div class="viz-header">
+            <strong id="c4-viz-title">1 · Startlage der vier Würfel</strong>
+            <span class="tag tag--yellow">Stapel C + D: gleiches (x, y)</span>
+          </div>
+
+          <div class="card-grid" style="gap: var(--space-md);">
+            <div>
+              <div class="caption" style="margin-bottom: var(--space-xs);"><strong>3D-Ansicht der L-Form</strong> (Drehen durch Ziehen)</div>
+              <div class="canvas-stage canvas-stage--compact">
+                <canvas id="canvas-c4-3d" tabindex="0" aria-label="3D-Darstellung der L-Form aus vier Einheitswürfeln."></canvas>
+              </div>
+            </div>
+            <div>
+              <div class="caption" style="margin-bottom: var(--space-xs);"><strong>Draufsicht mit Höhenangabe</strong> (Stapel hervorgehoben)</div>
+              <div class="canvas-stage canvas-stage--compact">
+                <canvas id="canvas-c4-top" class="static-canvas" tabindex="0" aria-label="Draufsicht der L-Form mit beschrifteten Mittelpunkten und beiden Höhen beim Stapel."></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="legend-bar">
+            <span><i class="swatch swatch--black" aria-hidden="true"></i>Untere Würfel A, B, C (z = 0)</span>
+            <span><i class="swatch swatch--yellow" aria-hidden="true"></i>Oberer Würfel D auf C (z = 1)</span>
+          </div>
+
+          <!-- Live coordinate table of A, B, C, D -->
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Würfel</th>
+                  <th scope="col" class="num">Start</th>
+                  <th scope="col" class="num">Nach Drehung (+90°)</th>
+                  <th scope="col" class="num">Nach Verschiebung (3, 1, 0)</th>
+                </tr>
+              </thead>
+              <tbody id="c4-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Colab 4 Interactive Exercises -->
+        <div style="display: grid; gap: var(--space-md);">
+          <!-- LZ 4.1 -->
+          <article class="block block--white">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="tag">LZ 4.1 · Mittelpunkte ablesen</span>
+              <span class="tag" id="c4-status-0">Offen</span>
+            </div>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Warum zählst du von oben 3 Felder, obwohl 4 Würfel da sind?</h3>
+            <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-sm);">
+              <label class="field-label" for="c4-q1-sel">Wähle die richtige Erklärung und den Stapel-Mittelpunkt von D:</label>
+              <select id="c4-q1-sel">
+                <option value="">Bitte wählen…</option>
+                <option value="stack-c">C = (1, 1, 0) und D = (1, 1, 1) teilen sich (x, y) = (1, 1) – D steht auf C.</option>
+                <option value="stack-a">D = (0, 0, 1) steht auf A und hat z = 0.</option>
+                <option value="hidden-b">B liegt unter der Bodenebene bei z = −1.</option>
+              </select>
+              <button type="button" class="btn btn--primary" onclick="checkColab4Step(0)">Antwort prüfen</button>
+              <div class="feedback" id="c4-fb-0"></div>
+            </div>
+          </article>
+
+          <!-- LZ 4.2 -->
+          <article class="block block--white">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="tag">LZ 4.2 · Drehen (+90° um Z)</span>
+              <span class="tag" id="c4-status-1">Offen</span>
+            </div>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Drehe D mit der Matrix und B mit der Regel (−y, x, z)</h3>
+            <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-sm);">
+              <div>
+                <span class="field-label">D' nach der Drehung (Start D = (1, 1, 1))</span>
+                <div class="coord-inputs">
+                  <div><label class="field-label" for="c4-r-dx">x</label><input type="text" id="c4-r-dx" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c4-r-dy">y</label><input type="text" id="c4-r-dy" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c4-r-dz">z</label><input type="text" id="c4-r-dz" inputmode="numeric"></div>
+                </div>
+              </div>
+              <div>
+                <span class="field-label">B' nach der Drehung (Start B = (1, 0, 0))</span>
+                <div class="coord-inputs">
+                  <div><label class="field-label" for="c4-r-bx">x</label><input type="text" id="c4-r-bx" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c4-r-by">y</label><input type="text" id="c4-r-by" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c4-r-bz">z</label><input type="text" id="c4-r-bz" inputmode="numeric"></div>
+                </div>
+              </div>
+              <button type="button" class="btn btn--primary" onclick="checkColab4Step(1)">Drehung prüfen &amp; zeigen</button>
+              <div class="feedback" id="c4-fb-1"></div>
+            </div>
+          </article>
+
+          <!-- LZ 4.3 & 4.4 -->
+          <article class="block block--white">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="tag">LZ 4.3 &amp; 4.4 · Verschieben (3, 1, 0) &amp; Stapel</span>
+              <span class="tag" id="c4-status-2">Offen</span>
+            </div>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Addiere (3, 1, 0) zu allen gedrehten Mittelpunkten</h3>
+            <p class="caption" style="margin-top: var(--space-xs);">Berechne A'' (ab A' = (0, 0, 0)) und D'' (ab D' = (−1, 1, 1)), und lies ab, wo der Stapel liegt.</p>
+            <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-sm);">
+              <div>
+                <span class="field-label">Endpunkt A'' nach Verschiebung</span>
+                <div class="coord-inputs">
+                  <div><label class="field-label" for="c4-s-ax">x</label><input type="text" id="c4-s-ax" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c4-s-ay">y</label><input type="text" id="c4-s-ay" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c4-s-az">z</label><input type="text" id="c4-s-az" inputmode="numeric"></div>
+                </div>
+              </div>
+              <div>
+                <span class="field-label">Endpunkt D'' (oberer Würfel im Stapel)</span>
+                <div class="coord-inputs">
+                  <div><label class="field-label" for="c4-s-dx">x</label><input type="text" id="c4-s-dx" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c4-s-dy">y</label><input type="text" id="c4-s-dy" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c4-s-dz">z</label><input type="text" id="c4-s-dz" inputmode="numeric"></div>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="c4-stack-sel">Welche Beschriftung steht in der Draufsicht beim Stapelfeld (2, 2)?</label>
+                <select id="c4-stack-sel">
+                  <option value="">Bitte wählen…</option>
+                  <option value="c0-d1">C (z = 0) unten und D (z = 1) oben</option>
+                  <option value="a0-b1">A (z = 0) unten und B (z = 1) oben</option>
+                  <option value="d0-c1">D (z = 0) unten und C (z = 1) oben</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn--primary" onclick="checkColab4Step(2)">Verschiebung &amp; Draufsicht prüfen</button>
+              <div class="feedback" id="c4-fb-2"></div>
+            </div>
+          </article>
+
+          <!-- LZ 4.5 Bonus -->
+          <article class="block block--yellow">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="tag">LZ 4.5 · Bonus</span>
+              <span class="tag" id="c4-status-3">Offen</span>
+            </div>
+            <h3 class="subhead" style="margin-top: var(--space-sm);">Bringe D'' = (2, 2, 1) über den Ursprung nach (0, 0, 1)</h3>
+            <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-sm);">
+              <div>
+                <span class="field-label">Benötigter Verschiebungsvektor (Ziel − Jetzt)</span>
+                <div class="coord-inputs">
+                  <div><label class="field-label" for="c4-b-vx">Δx</label><input type="text" id="c4-b-vx" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c4-b-vy">Δy</label><input type="text" id="c4-b-vy" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c4-b-vz">Δz</label><input type="text" id="c4-b-vz" inputmode="numeric"></div>
+                </div>
+              </div>
+              <div>
+                <span class="field-label">Neuer Mittelpunkt von A (ab A'' = (3, 1, 0))</span>
+                <div class="coord-inputs">
+                  <div><label class="field-label" for="c4-b-ax">x</label><input type="text" id="c4-b-ax" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c4-b-ay">y</label><input type="text" id="c4-b-ay" inputmode="numeric"></div>
+                  <div><label class="field-label" for="c4-b-az">z</label><input type="text" id="c4-b-az" inputmode="numeric"></div>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="c4-b-cube">Welcher Würfel steht jetzt bei (0, 0, 0)?</label>
+                <select id="c4-b-cube">
+                  <option value="">Bitte wählen…</option>
+                  <option value="C">Würfel C (weil D beim Bauen auf C gesetzt wurde)</option>
+                  <option value="A">Würfel A</option>
+                  <option value="B">Würfel B</option>
+                </select>
+              </div>
+              <button type="button" class="btn" onclick="checkColab4Step(3)">Bonus prüfen &amp; bewegen</button>
+              <div class="feedback" id="c4-fb-3"></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- KAPITEL 5: KURZCHECK & A6-SPICK -->
+    <section id="kapitel-5" class="section-open section-open--blue" aria-labelledby="k5-title">
+      <div class="section-header-grid">
+        <div>
+          <span class="kicker kicker--blue">Kapitel 5 · Abschluss &amp; Prüfungsvorbereitung</span>
+          <h2 class="section-title" id="k5-title">Kurzcheck &amp; kompakter A6-Spick</h2>
+        </div>
+        <div class="block block--white" style="padding: var(--space-md);">
+          <div class="figure-tile__label">Kurzcheck-Punkte</div>
+          <div class="figure-tile__val" id="quiz-score-val">0 / 5</div>
+          <span class="caption">Sofortige Auswertung über alle 4 Colabs</span>
+        </div>
+      </div>
+
+      <div class="asymmetric-2-1">
+        <!-- 5-Question Quiz -->
+        <div class="block block--white" style="display: grid; gap: var(--space-lg);" id="quiz-container">
+          <h3 class="subhead">5 Testfragen zu allen Transformationen</h3>
+          <div id="quiz-questions" style="display: grid; gap: var(--space-lg);"></div>
+        </div>
+
+        <!-- A6 Spick Reference Card -->
+        <aside class="block block--yellow" aria-label="Spickzettel im Format A6">
+          <span class="tag">Erlaubtes Hilfsmittel · Spick A6</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">Alle Formeln auf einen Blick</h3>
+          <div style="display: grid; gap: var(--space-md); margin-top: var(--space-md);">
+            <div style="border-top: var(--border-medium); padding-top: var(--space-sm);">
+              <strong>1. Koordinaten &amp; Ansicht</strong>
+              <p class="caption" style="color: var(--on-primary-container);">
+                Reihenfolge <span class="mono">(x, y, z)</span>. Ansicht drehen bewegt nur die Kamera – Koordinaten
+                bleiben unverändert.
+              </p>
+            </div>
+            <div style="border-top: var(--border-medium); padding-top: var(--space-sm);">
+              <strong>2. Verschieben um (a, b, c)</strong>
+              <p class="caption mono" style="color: var(--on-primary-container);">
+                (x, y, z) → (x + a, y + b, z + c)<br>
+                Vektor = Ziel − Start
+              </p>
+            </div>
+            <div style="border-top: var(--border-medium); padding-top: var(--space-sm);">
+              <strong>3. Strecken in x mit Faktor k</strong>
+              <p class="caption mono" style="color: var(--on-primary-container);">
+                (x, y, z) → (k·x, y, z)<br>
+                y und z bleiben gleich.
+              </p>
+            </div>
+            <div style="border-top: var(--border-medium); padding-top: var(--space-sm);">
+              <strong>4. Vierteldrehung um z-Achse</strong>
+              <p class="caption mono" style="color: var(--on-primary-container);">
+                +90° (gegen Uhrzeiger): (−y, x, z)<br>
+                −90° (im Uhrzeiger): (y, −x, z)<br>
+                Höhe z bleibt immer gleich.
+              </p>
+            </div>
+            <div style="border-top: var(--border-medium); padding-top: var(--space-sm);">
+              <strong>5. Reihenfolge &amp; Stapel</strong>
+              <p class="caption" style="color: var(--on-primary-container);">
+                Drehen und Verschieben sind nicht vertauschbar: Erst verschieben dreht den Verschiebungspfeil mit.
+                Übereinanderliegende Würfel teilen sich <span class="mono">(x, y)</span>.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <footer style="border-top: var(--rule-heavy); padding-top: var(--space-md); margin-top: var(--space-lg); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md);">
+      <p class="caption">
+        Inhalte basierend auf den Unterrichtsmaterialien «Parkiere den Würfel!», «Was passiert mit Ecke B?»,
+        «Zwei Wege zur Garage», «Eine eigene 3D-Form bewegen», dem Theorieblatt «Transformationen im Raum» und der
+        Lernzielübersicht (Colab 1–4).
+      </p>
+      <span class="caption mono">de-CH · Bauhaus-Lernumgebung</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DESIGN TOKENS READER (zero hardcoded colors in JS)
+    // =========================================================================
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // =========================================================================
+    // GLOBAL PERSISTENT STATE
+    // =========================================================================
+    const LERNZIELE = [
+      { id: 'lz1_1', group: 'Colab 1 · Parkiere den Würfel!', text: `Koordinaten (x, y, z) ablesen und erklären, warum sie beim Drehen der Ansicht gleich bleiben.` },
+      { id: 'lz1_2', group: 'Colab 1 · Parkiere den Würfel!', text: `Würfel um 90° um die z-Achse drehen und zeigen, welche Koordinate bei A und B gleich bleibt.` },
+      { id: 'lz1_3', group: 'Colab 1 · Parkiere den Würfel!', text: `Bei Streckung mit Faktor 2 in x-Richtung vorhersagen, was mit +x und −x passiert.` },
+      { id: 'lz1_4', group: 'Colab 1 · Parkiere den Würfel!', text: `Würfel parkieren: erst drehen, dann verschieben, sodass A und B ihre Ziele treffen.` },
+      { id: 'lz1_5', group: 'Colab 1 · Parkiere den Würfel!', text: `Bonus: Enge Garage durch Strecken, Drehen, Verschieben treffen und Kantenrichtung erklären.`, bonus: true },
+
+      { id: 'lz2_1', group: 'Colab 2 · Ecke B berechnen', text: `Neue Lage von B durch Addition des Verschiebungsvektors zu B = (1, −1, −1) berechnen.` },
+      { id: 'lz2_2', group: 'Colab 2 · Ecke B berechnen', text: `Mit der Drehmatrix Zeile für Zeile B nach +90° um die z-Achse berechnen.` },
+      { id: 'lz2_3', group: 'Colab 2 · Ecke B berechnen', text: `Koordinaten von B bei Streckung (Faktor 2 in x) berechnen und feste Koordinaten nennen.` },
+      { id: 'lz2_4', group: 'Colab 2 · Ecke B berechnen', text: `Zeigen, woran die Drehung von B erkennbar ist und warum die Höhe z immer gleich bleibt.` },
+      { id: 'lz2_5', group: 'Colab 2 · Ecke B berechnen', text: `Bonus: Aus Start und Ziel von B den benötigten Verschiebungsvektor berechnen.`, bonus: true },
+
+      { id: 'lz3_1', group: 'Colab 3 · Zwei Wege zur Garage', text: `Für Weg 1 (erst drehen, dann verschieben) Zwischen- und Endpunkt von A berechnen.` },
+      { id: 'lz3_2', group: 'Colab 3 · Zwei Wege zur Garage', text: `Für Weg 2 (erst verschieben, dann drehen) Zwischen- und Endpunkt vorhersagen und prüfen.` },
+      { id: 'lz3_3', group: 'Colab 3 · Zwei Wege zur Garage', text: `Beide Wege in der Draufsicht mit Drehbogen und Verschiebungspfeil beschriften und vergleichen.` },
+      { id: 'lz3_4', group: 'Colab 3 · Zwei Wege zur Garage', text: `Erklären, warum beide Endpunkte verschieden sind, und entscheiden, welcher die Garage trifft.` },
+      { id: 'lz3_5', group: 'Colab 3 · Zwei Wege zur Garage', text: `Bonus: Vom Garagenziel rückwärts rechnen und neuen Vektor für Weg 2 finden.`, bonus: true },
+
+      { id: 'lz4_1', group: 'Colab 4 · Eigene 3D-Form', text: `L-Form aus 4 Würfeln beschreiben und jeden Mittelpunkt (x, y, z) angeben.` },
+      { id: 'lz4_2', group: 'Colab 4 · Eigene 3D-Form', text: `Gedrehten Mittelpunkt von D mit der Drehmatrix und A, B, C mit (−y, x, z) berechnen.` },
+      { id: 'lz4_3', group: 'Colab 4 · Eigene 3D-Form', text: `Alle vier Endpunkte durch Addition von (3, 1, 0) berechnen.` },
+      { id: 'lz4_4', group: 'Colab 4 · Eigene 3D-Form', text: `Draufsicht aus der Tabelle lesen und beim Stapel beide Würfel mit Höhen beschriften.` },
+      { id: 'lz4_5', group: 'Colab 4 · Eigene 3D-Form', text: `Bonus: Verschiebungsvektor bestimmen, der D über (0, 0, 1) bringt, und neues A berechnen.`, bonus: true }
+    ];
+
+    const appState = {
+      completed: {},
+      originStep: 3,
+      c1: {
+        mission: 0,
+        axis: 'z',
+        angle: 0,
+        scale: 1,
+        sx: 0,
+        sy: 0,
+        sz: 0,
+        yaw: -0.74,
+        pitch: 0.54,
+        showAllCorners: false
+      },
+      c2: {
+        activeTask: 0,
+        compareStart: false,
+        solved: [false, false, false, false],
+        yaw: -0.74,
+        pitch: 0.54
+      },
+      c3: {
+        mode: 'weg1',
+        step: 0,
+        bonusVector: null,
+        yaw: -0.74,
+        pitch: 0.54
+      },
+      c4: {
+        stage: 0,
+        yaw: -0.74,
+        pitch: 0.54
+      },
+      quizAnswers: {}
+    };
+
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignore persistence failures gracefully
+      }
+    }
+
+    function markGoalDone(goalId) {
+      if (!appState.completed[goalId]) {
+        appState.completed[goalId] = true;
+        renderOverview();
+        saveState();
+      }
+    }
+
+    // =========================================================================
+    // MATH HELPERS & FORMATTING
+    // =========================================================================
+    function parseNum(str) {
+      if (typeof str !== 'string') return NaN;
+      const cleaned = str.trim().replace(/\u2212/g, '-').replace(',', '.');
+      if (cleaned === '') return NaN;
+      const val = Number(cleaned);
+      return Number.isFinite(val) ? val : NaN;
+    }
+
+    function fmtNum(n) {
+      const rounded = Math.abs(n) < 1e-9 ? 0 : Math.round(n * 100) / 100;
+      return String(rounded).replace('-', '\u2212');
+    }
+
+    function fmtPt(p) {
+      return `(${p.map(fmtNum).join(', ')})`;
+    }
+
+    function eqPt(a, b) {
+      return a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+    }
+
+    function rotateVec(pt, axis, deg) {
+      const rad = (deg * Math.PI) / 180;
+      const c = Math.cos(rad);
+      const s = Math.sin(rad);
+      const [x, y, z] = pt;
+      if (axis === 'x') return [x, y * c - z * s, y * s + z * c];
+      if (axis === 'y') return [x * c + z * s, y, -x * s + z * c];
+      return [x * c - y * s, x * s + y * c, z];
+    }
+
+    function transformPoint(pt, cfg) {
+      const scaled = [pt[0] * cfg.scale, pt[1], pt[2]];
+      const rotated = rotateVec(scaled, cfg.axis, cfg.angle);
+      return [rotated[0] + cfg.sx, rotated[1] + cfg.sy, rotated[2] + cfg.sz];
+    }
+
+    // =========================================================================
+    // 3D CANVAS ENGINE (Bauhaus flat shaded + thick outlines)
+    // =========================================================================
+    const UNIT_CUBE_VERTS = [
+      [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+      [-1, -1, 1],  [1, -1, 1],  [1, 1, 1],  [-1, 1, 1]
+    ];
+    // Note: index 6 is (1, 1, 1) = A, index 1 is (1, -1, -1) = B
+    const CUBE_FACES = [
+      [0, 3, 2, 1], // bottom z=-1
+      [4, 5, 6, 7], // top z=+1
+      [0, 1, 5, 4], // front y=-1
+      [2, 3, 7, 6], // back y=+1
+      [1, 2, 6, 5], // right x=+1
+      [3, 0, 4, 7]  // left x=-1
+    ];
+    const CUBE_EDGES = [
+      [0,1],[1,2],[2,3],[3,0],
+      [4,5],[5,6],[6,7],[7,4],
+      [0,4],[1,5],[2,6],[3,7]
+    ];
+
+    function setupCanvas(canvas) {
+      if (!canvas) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.max(280, Math.round(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function project3D(pt, yaw, pitch, cx, cy, scale) {
+      const [x, y, z] = pt;
+      const cyaw = Math.cos(yaw);
+      const syaw = Math.sin(yaw);
+      const cp = Math.cos(pitch);
+      const sp = Math.sin(pitch);
+
+      // Rotate around vertical z-axis by yaw, then tilt by pitch
+      const rx = x * cyaw - y * syaw;
+      const ry = x * syaw + y * cyaw;
+      const rz = z;
+
+      const py = ry * cp - rz * sp;
+      const pz = ry * sp + rz * cp;
+
+      return {
+        sx: cx + rx * scale,
+        sy: cy - pz * scale,
+        depth: py
+      };
+    }
+
+    function drawAxes3D(ctx, yaw, pitch, cx, cy, scale, extent) {
+      const cGrid = getToken('--outline-variant');
+      const cInk = getToken('--on-surface');
+      const cRed = getToken('--data-1');
+      const cBlue = getToken('--data-2');
+
+      // Subtle floor grid on z = 0
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = cGrid;
+      for (let g = -extent; g <= extent; g++) {
+        const a = project3D([g, -extent, 0], yaw, pitch, cx, cy, scale);
+        const b = project3D([g, extent, 0], yaw, pitch, cx, cy, scale);
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+        ctx.stroke();
+
+        const c = project3D([-extent, g, 0], yaw, pitch, cx, cy, scale);
+        const d = project3D([extent, g, 0], yaw, pitch, cx, cy, scale);
+        ctx.beginPath();
+        ctx.moveTo(c.sx, c.sy);
+        ctx.lineTo(d.sx, d.sy);
+        ctx.stroke();
+      }
+
+      // Main Axes
+      const o = project3D([0, 0, 0], yaw, pitch, cx, cy, scale);
+      const xEnd = project3D([extent + 0.6, 0, 0], yaw, pitch, cx, cy, scale);
+      const yEnd = project3D([0, extent + 0.6, 0], yaw, pitch, cx, cy, scale);
+      const zEnd = project3D([0, 0, extent + 0.4], yaw, pitch, cx, cy, scale);
+
+      ctx.lineWidth = 2;
+      // +x
+      ctx.strokeStyle = cRed;
+      ctx.beginPath(); ctx.moveTo(o.sx, o.sy); ctx.lineTo(xEnd.sx, xEnd.sy); ctx.stroke();
+      // +y
+      ctx.strokeStyle = cBlue;
+      ctx.beginPath(); ctx.moveTo(o.sx, o.sy); ctx.lineTo(yEnd.sx, yEnd.sy); ctx.stroke();
+      // +z
+      ctx.strokeStyle = cInk;
+      ctx.beginPath(); ctx.moveTo(o.sx, o.sy); ctx.lineTo(zEnd.sx, zEnd.sy); ctx.stroke();
+
+      ctx.font = '700 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = cInk;
+      ctx.fillText('+x', xEnd.sx + 4, xEnd.sy + 4);
+      ctx.fillText('+y', yEnd.sx + 4, yEnd.sy + 4);
+      ctx.fillText('+z', zEnd.sx + 4, zEnd.sy - 4);
+    }
+
+    function drawBox3D(ctx, verts, yaw, pitch, cx, cy, scale, opts) {
+      const projected = verts.map(v => project3D(v, yaw, pitch, cx, cy, scale));
+      const cInk = getToken('--outline');
+
+      if (opts && opts.wireframeOnly) {
+        ctx.save();
+        ctx.strokeStyle = opts.strokeColor || cInk;
+        ctx.lineWidth = opts.lineWidth || 2;
+        if (opts.dashed) ctx.setLineDash([6, 4]);
+        CUBE_EDGES.forEach(([i, j]) => {
+          ctx.beginPath();
+          ctx.moveTo(projected[i].sx, projected[i].sy);
+          ctx.lineTo(projected[j].sx, projected[j].sy);
+          ctx.stroke();
+        });
+        ctx.restore();
+        return projected;
+      }
+
+      // Painter's sort on faces
+      const faceList = CUBE_FACES.map((idxList, fIdx) => {
+        const avgDepth = idxList.reduce((sum, idx) => sum + projected[idx].depth, 0) / 4;
+        return { idxList, fIdx, avgDepth };
+      }).sort((a, b) => b.avgDepth - a.avgDepth);
+
+      const topColor = (opts && opts.topColor) || getToken('--cube-face-top');
+      const frontColor = (opts && opts.frontColor) || getToken('--cube-face-front');
+      const sideColor = (opts && opts.sideColor) || getToken('--cube-face-side');
+
+      faceList.forEach(({ idxList, fIdx }) => {
+        ctx.beginPath();
+        idxList.forEach((vIdx, k) => {
+          const p = projected[vIdx];
+          if (k === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        });
+        ctx.closePath();
+        ctx.fillStyle = fIdx === 1 ? topColor : (fIdx === 2 || fIdx === 3 ? frontColor : sideColor);
+        ctx.fill();
+        ctx.lineWidth = (opts && opts.lineWidth) || 2.5;
+        ctx.strokeStyle = (opts && opts.strokeColor) || cInk;
+        ctx.stroke();
+      });
+
+      return projected;
+    }
+
+    function drawPointMarker(ctx, pt3, label, color, yaw, pitch, cx, cy, scale, radius) {
+      const p = project3D(pt3, yaw, pitch, cx, cy, scale);
+      const r = radius || 7;
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = getToken('--outline');
+      ctx.stroke();
+
+      if (label) {
+        ctx.font = '700 13px "Space Grotesk", sans-serif';
+        const tw = ctx.measureText(label).width;
+        ctx.fillStyle = getToken('--surface-white');
+        ctx.fillRect(p.sx + r + 3, p.sy - 11, tw + 8, 18);
+        ctx.strokeRect(p.sx + r + 3, p.sy - 11, tw + 8, 18);
+        ctx.fillStyle = getToken('--on-surface');
+        ctx.fillText(label, p.sx + r + 7, p.sy + 3);
+      }
+      return p;
+    }
+
+    function bindDragAndKeys(canvas, getCamera, setCamera, redraw) {
+      if (!canvas) return;
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        const cam = getCamera();
+        setCamera(cam.yaw - dx * 0.01, Math.max(-1.45, Math.min(1.55, cam.pitch + dy * 0.01)));
+        redraw();
+      });
+      const stop = () => { dragging = false; };
+      canvas.addEventListener('pointerup', stop);
+      canvas.addEventListener('pointercancel', stop);
+
+      canvas.addEventListener('keydown', (e) => {
+        const cam = getCamera();
+        let handled = true;
+        if (e.key === 'ArrowLeft') setCamera(cam.yaw - 0.12, cam.pitch);
+        else if (e.key === 'ArrowRight') setCamera(cam.yaw + 0.12, cam.pitch);
+        else if (e.key === 'ArrowUp') setCamera(cam.yaw, Math.min(1.55, cam.pitch + 0.1));
+        else if (e.key === 'ArrowDown') setCamera(cam.yaw, Math.max(-1.45, cam.pitch - 0.1));
+        else handled = false;
+        if (handled) {
+          e.preventDefault();
+          redraw();
+        }
+      });
+    }
+
+    // =========================================================================
+    // KAPITEL 0: ORIGIN BUILDER
+    // =========================================================================
+    const originCam = { yaw: -0.72, pitch: 0.48 };
+    const ORIGIN_PTS = [
+      [0, 0, 0],
+      [1, 0, 0],
+      [1, 1, 0],
+      [1, 1, 1]
+    ];
+
+    function setOriginStep(step) {
+      appState.originStep = step;
+      for (let i = 0; i <= 3; i++) {
+        const btn = document.getElementById(`origin-btn-${i}`);
+        if (btn) btn.classList.toggle('btn--primary', i === step);
+      }
+      const labels = ['Start O (0, 0, 0)', 'Schritt 1 · (1, 0, 0)', 'Schritt 2 · (1, 1, 0)', 'Schritt 3 · A(1, 1, 1)'];
+      const badge = document.getElementById('origin-step-badge');
+      if (badge) badge.textContent = labels[step];
+
+      const tbody = document.getElementById('origin-step-table');
+      if (tbody) {
+        Array.from(tbody.rows).forEach((row, idx) => {
+          row.style.backgroundColor = idx === step ? getToken('--primary-container') : '';
+        });
+      }
+      drawOriginCanvas();
+      saveState();
+    }
+
+    function drawOriginCanvas() {
+      const canvas = document.getElementById('canvas-origin');
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.48;
+      const cy = h * 0.56;
+      const sc = Math.min(w, h) * 0.16;
+
+      drawAxes3D(ctx, originCam.yaw, originCam.pitch, cx, cy, sc, 2);
+      drawBox3D(ctx, UNIT_CUBE_VERTS, originCam.yaw, originCam.pitch, cx, cy, sc, {
+        wireframeOnly: true,
+        dashed: true,
+        strokeColor: getToken('--data-context'),
+        lineWidth: 1.5
+      });
+
+      const step = appState.originStep;
+      const pathColors = [getToken('--data-1'), getToken('--data-2'), getToken('--primary')];
+      for (let i = 0; i < step; i++) {
+        const p1 = project3D(ORIGIN_PTS[i], originCam.yaw, originCam.pitch, cx, cy, sc);
+        const p2 = project3D(ORIGIN_PTS[i + 1], originCam.yaw, originCam.pitch, cx, cy, sc);
+        ctx.strokeStyle = pathColors[i];
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.stroke();
+      }
+
+      drawPointMarker(ctx, [0, 0, 0], 'O', getToken('--primary'), originCam.yaw, originCam.pitch, cx, cy, sc, 5);
+      const curPt = ORIGIN_PTS[step];
+      const lbl = step === 3 ? 'A (1, 1, 1)' : fmtPt(curPt);
+      drawPointMarker(ctx, curPt, lbl, getToken('--data-1'), originCam.yaw, originCam.pitch, cx, cy, sc, 8);
+    }
+
+    // =========================================================================
+    // KAPITEL 1: COLAB 1 - PARKIERE DEN WÜRFEL
+    // =========================================================================
+    const C1_MISSIONS = [
+      {
+        title: `1.1 · Probefahrt: Ansicht drehen vs. Koordinaten`,
+        desc: `Ziehe im 3D-Feld (oder drücke auf «Draufsicht»). Vergleiche die Koordinaten von A und B in der Tabelle.`,
+        goalId: 'lz1_1',
+        target: null,
+        prompt: `Bleiben die Koordinaten von A = (1, 1, 1) und B = (1, −1, −1) gleich, wenn du nur die Ansicht drehst?`,
+        type: 'choice',
+        options: [
+          { val: 'yes', text: `Ja, die Koordinaten bleiben gleich – nur meine Blickrichtung auf den Würfel ändert sich.` },
+          { val: 'no', text: `Nein, beim Ziehen mit der Maus verändern sich x und y automatisch.` },
+          { val: 'z-only', text: `Nur die Höhe z bleibt gleich, x und y vertauschen sich.` }
+        ],
+        correct: 'yes',
+        successMsg: `Richtig! Kamera drehen bewegt nicht den Würfel im Koordinatensystem. A und B behalten ihre Zahlen.`
+      },
+      {
+        title: `1.2 · Vierteldrehung um die Z-Achse (+90°)`,
+        desc: `Stelle Drehachse Z und Winkel +90° ein. Beobachte, was mit A und B in der Draufsicht passiert.`,
+        goalId: 'lz1_2',
+        target: { axis: 'z', angle: 90, scale: 1, sx: 0, sy: 0, sz: 0 },
+        prompt: `Drehe den Würfel um +90° um die Z-Achse. Welche Koordinate bleibt bei A UND B gleich?`,
+        type: 'choice',
+        options: [
+          { val: 'z', text: `Die z-Koordinate (Höhe) bleibt gleich: A bleibt bei z = 1, B bei z = −1.` },
+          { val: 'x', text: `Die x-Koordinate bleibt bei beiden Ecken gleich.` },
+          { val: 'y', text: `Die y-Koordinate bleibt bei beiden Ecken gleich.` }
+        ],
+        correct: 'z',
+        requireTransform: true,
+        successMsg: `Richtig! Bei einer Drehung um Z ändert sich die Höhe z nicht. Die Ecken wandern in der x-y-Ebene.`
+      },
+      {
+        title: `1.3 · Strecken in x-Richtung mit Faktor 2`,
+        desc: `Schiebe den Faktor in x-Richtung auf 2. Aus dem Würfel wird ein doppelt so breiter Quader.`,
+        goalId: 'lz1_3',
+        target: { axis: 'z', angle: 0, scale: 2, sx: 0, sy: 0, sz: 0 },
+        prompt: `Was macht Faktor 2 in x-Richtung mit einer Ecke bei x = −1 (wie z.B. (−1, 1, 1))?`,
+        type: 'choice',
+        options: [
+          { val: 'minus2', text: `x wird zu −2; alle Abstände in x-Richtung verdoppeln sich, y und z bleiben gleich.` },
+          { val: 'plus1', text: `x wandert um +2 nach rechts auf +1.` },
+          { val: 'zero', text: `Negative x-Werte werden zu 0.` }
+        ],
+        correct: 'minus2',
+        requireTransform: true,
+        successMsg: `Richtig! 2 · (−1) = −2. Der Quader wächst nach beiden Seiten doppelt so weit in x-Richtung.`
+      },
+      {
+        title: `1.4 · Parkiermission: Erst drehen, dann verschieben`,
+        desc: `Parkiere den Würfel in der gestrichelten Garage: +90° um Z drehen, dann um (2, −1, 0) verschieben.`,
+        goalId: 'lz1_4',
+        target: { axis: 'z', angle: 90, scale: 1, sx: 2, sy: -1, sz: 0 },
+        prompt: `Bringe den Würfel genau in das grüne Ziel (A = (1, 0, 1), B = (3, 0, −1)) und prüfe deine Parkposition.`,
+        type: 'park',
+        successMsg: `Perfekt parkiert! Erst +90° um Z bringt A auf (−1, 1, 1), dann +(2, −1, 0) auf (1, 0, 1).`
+      },
+      {
+        title: `1.5 · Bonus: Die enge Garage (Strecken + Drehen + Verschieben)`,
+        desc: `Die Garage rechnet erst Strecken (Faktor 2 in x), dann Drehen (+90° um Z), dann Verschieben auf (2, −1, 1).`,
+        goalId: 'lz1_5',
+        target: { axis: 'z', angle: 90, scale: 2, sx: 2, sy: -1, sz: 1 },
+        prompt: `Passe den Quader in die enge Garage ein und erkläre, wohin die lange Kante am Ende zeigt.`,
+        type: 'bonus',
+        options: [
+          { val: 'y-dir', text: `In y-Richtung: Durch das Strecken ist die Kante erst in x-Richtung lang; die +90°-Drehung um Z dreht sie in y-Richtung.` },
+          { val: 'x-dir', text: `In x-Richtung: Strecken in x bleibt auch nach der Drehung in x-Richtung.` },
+          { val: 'z-dir', text: `In z-Richtung: Die Höhe wird durch Faktor 2 verdoppelt.` }
+        ],
+        correct: 'y-dir',
+        successMsg: `Stark! Weil vor dem Drehen gestreckt wird, zeigt die lange Kante am Schluss parallel zur y-Achse.`
+      }
+    ];
+
+    function setColab1Mission(idx) {
+      appState.c1.mission = idx;
+      for (let i = 0; i < 5; i++) {
+        const b = document.getElementById(`c1-tab-${i}`);
+        if (b) b.classList.toggle('btn--primary', i === idx);
+      }
+      const m = C1_MISSIONS[idx];
+      const titleEl = document.getElementById('c1-mission-title');
+      const descEl = document.getElementById('c1-mission-desc');
+      const tagEl = document.getElementById('c1-task-tag');
+      const promptEl = document.getElementById('c1-task-prompt');
+      const fbEl = document.getElementById('c1-task-feedback');
+      const legEl = document.getElementById('c1-legend-target');
+      const goalCol = document.getElementById('c1-goal-col');
+
+      if (titleEl) titleEl.textContent = m.title;
+      if (descEl) descEl.textContent = m.desc;
+      if (tagEl) tagEl.textContent = m.goalId === 'lz1_5' ? 'Bonus · LZ 1.5' : `Lernziel-Check 1.${idx + 1}`;
+      if (promptEl) promptEl.textContent = m.prompt;
+      if (fbEl) { fbEl.textContent = ''; fbEl.className = 'feedback'; }
+      if (legEl) legEl.hidden = !m.target;
+      if (goalCol) goalCol.hidden = !m.target;
+
+      renderColab1TaskCard();
+      syncColab1UI();
+      drawColab1();
+      saveState();
+    }
+
+    function renderColab1TaskCard() {
+      const m = C1_MISSIONS[appState.c1.mission];
+      const wrap = document.getElementById('c1-task-interaction');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      if (m.type === 'choice' || m.type === 'bonus') {
+        const list = document.createElement('div');
+        list.className = 'choice-grid';
+        m.options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.textContent = opt.text;
+          btn.onclick = function() { checkColab1Answer(opt.val); };
+          list.appendChild(btn);
+        });
+        wrap.appendChild(list);
+      } else if (m.type === 'park') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn--primary';
+        btn.textContent = 'Parkposition prüfen';
+        btn.onclick = function() { checkColab1Park(); };
+        wrap.appendChild(btn);
+      }
+    }
+
+    function checkColab1Answer(chosenVal) {
+      const m = C1_MISSIONS[appState.c1.mission];
+      const fb = document.getElementById('c1-task-feedback');
+      if (!fb) return;
+
+      if (m.requireTransform && m.target) {
+        const okT = appState.c1.axis === m.target.axis &&
+                    appState.c1.angle === m.target.angle &&
+                    Math.abs(appState.c1.scale - m.target.scale) < 0.01;
+        if (!okT) {
+          fb.className = 'feedback feedback--error';
+          fb.textContent = `Führe zuerst die angegebene Transformation in der Steuerung aus, damit du die Veränderung im 3D-Feld siehst.`;
+          return;
+        }
+      }
+
+      if (m.type === 'bonus' && m.target) {
+        const okT = appState.c1.axis === m.target.axis &&
+                    appState.c1.angle === m.target.angle &&
+                    Math.abs(appState.c1.scale - m.target.scale) < 0.01 &&
+                    appState.c1.sx === m.target.sx &&
+                    appState.c1.sy === m.target.sy &&
+                    appState.c1.sz === m.target.sz;
+        if (!okT) {
+          fb.className = 'feedback feedback--error';
+          fb.textContent = `Stelle zuerst den Quader in die enge Garage (Faktor 2, +90° um Z, Verschieben (2, −1, 1)).`;
+          return;
+        }
+      }
+
+      if (chosenVal === m.correct) {
+        fb.className = 'feedback feedback--success';
+        fb.textContent = m.successMsg;
+        markGoalDone(m.goalId);
+      } else {
+        fb.className = 'feedback feedback--error';
+        fb.textContent = `Noch nicht ganz: Vergleiche Start und Jetzt in der Tabelle genau.`;
+      }
+    }
+
+    function checkColab1Park() {
+      const m = C1_MISSIONS[3];
+      const fb = document.getElementById('c1-task-feedback');
+      if (!fb) return;
+      const curA = transformPoint([1, 1, 1], appState.c1);
+      const curB = transformPoint([1, -1, -1], appState.c1);
+      const goalA = transformPoint([1, 1, 1], m.target);
+      const goalB = transformPoint([1, -1, -1], m.target);
+      if (eqPt(curA, goalA) && eqPt(curB, goalB)) {
+        fb.className = 'feedback feedback--success';
+        fb.textContent = m.successMsg;
+        markGoalDone(m.goalId);
+      } else {
+        fb.className = 'feedback feedback--error';
+        fb.textContent = `A liegt jetzt bei ${fmtPt(curA)} (Ziel: ${fmtPt(goalA)}). Drehe um +90° um Z und verschiebe um (2, −1, 0).`;
+      }
+    }
+
+    function setColab1View(mode) {
+      if (mode === 'top') {
+        appState.c1.yaw = 0;
+        appState.c1.pitch = 1.54;
+      } else {
+        appState.c1.yaw = -0.74;
+        appState.c1.pitch = 0.54;
+      }
+      drawColab1();
+      saveState();
+    }
+
+    function resetColab1Controls() {
+      appState.c1.axis = 'z';
+      appState.c1.angle = 0;
+      appState.c1.scale = 1;
+      appState.c1.sx = 0;
+      appState.c1.sy = 0;
+      appState.c1.sz = 0;
+      syncColab1UI();
+      drawColab1();
+      saveState();
+    }
+
+    function setColab1Angle(deg) {
+      appState.c1.angle = deg;
+      syncColab1UI();
+      drawColab1();
+      saveState();
+    }
+
+    function onColab1ControlChange() {
+      const axisEl = document.getElementById('c1-axis');
+      if (axisEl) appState.c1.axis = axisEl.value;
+      syncColab1UI();
+      drawColab1();
+      saveState();
+    }
+
+    function onColab1ScaleSlider(val) {
+      appState.c1.scale = parseFloat(val);
+      syncColab1UI();
+      drawColab1();
+      saveState();
+    }
+
+    function onColab1ShiftSlider(dim, val) {
+      appState.c1['s' + dim] = parseInt(val, 10);
+      syncColab1UI();
+      drawColab1();
+      saveState();
+    }
+
+    function toggleColab1AllCorners() {
+      appState.c1.showAllCorners = !appState.c1.showAllCorners;
+      const panel = document.getElementById('c1-all-corners-panel');
+      const btn = document.getElementById('c1-all-corners-btn');
+      if (panel) panel.hidden = !appState.c1.showAllCorners;
+      if (btn) btn.textContent = appState.c1.showAllCorners ? 'Alle 8 Ecken ausblenden' : 'Alle 8 Ecken anzeigen';
+      syncColab1UI();
+    }
+
+    function syncColab1UI() {
+      const c1 = appState.c1;
+      const axisEl = document.getElementById('c1-axis');
+      if (axisEl) axisEl.value = c1.axis;
+      [0, 90, 180, -90].forEach(a => {
+        const b = document.getElementById(`c1-ang-${a}`);
+        if (b) b.classList.toggle('btn--active', c1.angle === a);
+      });
+      const scSlider = document.getElementById('c1-scale-slider');
+      const scVal = document.getElementById('c1-scale-val');
+      if (scSlider) scSlider.value = c1.scale;
+      if (scVal) scVal.textContent = fmtNum(c1.scale);
+
+      ['x', 'y', 'z'].forEach(d => {
+        const sl = document.getElementById(`c1-shift-${d}`);
+        const lbl = document.getElementById(`c1-s${d}-val`);
+        if (sl) sl.value = c1['s' + d];
+        if (lbl) lbl.textContent = fmtNum(c1['s' + d]);
+      });
+
+      // Readout table
+      const m = C1_MISSIONS[c1.mission];
+      const curA = transformPoint([1, 1, 1], c1);
+      const curB = transformPoint([1, -1, -1], c1);
+      const tbody = document.getElementById('c1-readout-body');
+      if (tbody) {
+        const goalA = m.target ? fmtPt(transformPoint([1, 1, 1], m.target)) : '';
+        const goalB = m.target ? fmtPt(transformPoint([1, -1, -1], m.target)) : '';
+        tbody.innerHTML = `
+          <tr>
+            <th scope="row"><strong>A</strong></th>
+            <td class="mono">(1, 1, 1)</td>
+            <td class="mono"><strong>${fmtPt(curA)}</strong></td>
+            ${m.target ? `<td class="mono">${goalA}</td>` : ''}
+          </tr>
+          <tr>
+            <th scope="row"><strong>B</strong></th>
+            <td class="mono">(1, −1, −1)</td>
+            <td class="mono"><strong>${fmtPt(curB)}</strong></td>
+            ${m.target ? `<td class="mono">${goalB}</td>` : ''}
+          </tr>
+        `;
+      }
+
+      if (c1.showAllCorners) {
+        const allBody = document.getElementById('c1-all-corners-body');
+        if (allBody) {
+          allBody.innerHTML = UNIT_CUBE_VERTS.map((v, i) => {
+            const name = i === 6 ? 'Ecke A' : (i === 1 ? 'Ecke B' : `Ecke ${i + 1}`);
+            return `<tr><td>${name}</td><td class="mono">${fmtPt(v)}</td><td class="mono">${fmtPt(transformPoint(v, c1))}</td></tr>`;
+          }).join('');
+        }
+      }
+    }
+
+    function drawColab1() {
+      const canvas = document.getElementById('canvas-c1');
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.48;
+      const cy = h * 0.56;
+      const sc = Math.min(w, h) * 0.088;
+      const c1 = appState.c1;
+
+      drawAxes3D(ctx, c1.yaw, c1.pitch, cx, cy, sc, 4);
+
+      const ghostEl = document.getElementById('c1-show-ghost');
+      if (ghostEl && ghostEl.checked) {
+        drawBox3D(ctx, UNIT_CUBE_VERTS, c1.yaw, c1.pitch, cx, cy, sc, {
+          wireframeOnly: true,
+          dashed: true,
+          strokeColor: getToken('--data-context'),
+          lineWidth: 1.5
+        });
+      }
+
+      const m = C1_MISSIONS[c1.mission];
+      if (m.target) {
+        const targetVerts = UNIT_CUBE_VERTS.map(v => transformPoint(v, m.target));
+        drawBox3D(ctx, targetVerts, c1.yaw, c1.pitch, cx, cy, sc, {
+          wireframeOnly: true,
+          dashed: true,
+          strokeColor: getToken('--garage-target'),
+          lineWidth: 2.5
+        });
+        drawPointMarker(ctx, transformPoint([1, 1, 1], m.target), 'Ziel A', getToken('--garage-target'), c1.yaw, c1.pitch, cx, cy, sc, 5);
+        drawPointMarker(ctx, transformPoint([1, -1, -1], m.target), 'Ziel B', getToken('--garage-target'), c1.yaw, c1.pitch, cx, cy, sc, 5);
+      }
+
+      const curVerts = UNIT_CUBE_VERTS.map(v => transformPoint(v, c1));
+      drawBox3D(ctx, curVerts, c1.yaw, c1.pitch, cx, cy, sc, { lineWidth: 2.5 });
+      drawPointMarker(ctx, curVerts[6], 'A', getToken('--data-1'), c1.yaw, c1.pitch, cx, cy, sc, 7);
+      drawPointMarker(ctx, curVerts[1], 'B', getToken('--data-2'), c1.yaw, c1.pitch, cx, cy, sc, 7);
+    }
+
+    // =========================================================================
+    // KAPITEL 2: COLAB 2 - ECKE B BERECHNEN
+    // =========================================================================
+    const C2_TASKS = [
+      {
+        title: `Aufgabe 1 · Verschieben`,
+        goalId: 'lz2_1',
+        expected: [3, -1, -1],
+        cfg: { axis: 'z', angle: 0, scale: 1, sx: 2, sy: 0, sz: 0 },
+        success: `Richtig! Durch Addieren von (2, 0, 0) ändert sich nur x: B' = (3, −1, −1).`
+      },
+      {
+        title: `Aufgabe 2 · Drehen`,
+        goalId: 'lz2_2',
+        expected: [1, 1, -1],
+        cfg: { axis: 'z', angle: 90, scale: 1, sx: 0, sy: 0, sz: 0 },
+        success: `Richtig! Die Drehmatrix liefert (1, 1, −1). Die Höhe z = −1 bleibt gleich.`
+      },
+      {
+        title: `Aufgabe 3 · Strecken`,
+        goalId: 'lz2_3',
+        expected: [2, -1, -1],
+        cfg: { axis: 'z', angle: 0, scale: 2, sx: 0, sy: 0, sz: 0 },
+        success: `Richtig! B' = (2, −1, −1). Der Quader wird in x-Richtung doppelt so breit; y und z bleiben gleich.`
+      },
+      {
+        title: `Bonus · Ziel (−1, 1, 0)`,
+        goalId: 'lz2_5',
+        expected: [-2, 2, 1],
+        cfg: { axis: 'z', angle: 0, scale: 1, sx: -2, sy: 2, sz: 1 },
+        success: `Richtig! Ziel minus Start = (−1−1, 1−(−1), 0−(−1)) = (−2, 2, 1).`
+      }
+    ];
+
+    function toggleHint(id) {
+      const el = document.getElementById(id);
+      if (el) el.hidden = !el.hidden;
+    }
+
+    function setColab2View(mode) {
+      if (mode === 'top') {
+        appState.c2.yaw = 0;
+        appState.c2.pitch = 1.54;
+      } else {
+        appState.c2.yaw = -0.74;
+        appState.c2.pitch = 0.54;
+      }
+      drawColab2();
+      saveState();
+    }
+
+    function toggleColab2Compare() {
+      appState.c2.compareStart = !appState.c2.compareStart;
+      const btn = document.getElementById('c2-compare-btn');
+      if (btn) btn.classList.toggle('btn--active', appState.c2.compareStart);
+      drawColab2();
+      saveState();
+    }
+
+    function checkColab2Task(taskIdx) {
+      const t = C2_TASKS[taskIdx];
+      const xIn = document.getElementById(`c2-${taskIdx}-x`);
+      const yIn = document.getElementById(`c2-${taskIdx}-y`);
+      const zIn = document.getElementById(`c2-${taskIdx}-z`);
+      const fb = document.getElementById(`c2-fb-${taskIdx}`);
+      if (!xIn || !yIn || !zIn || !fb) return;
+
+      const vals = [parseNum(xIn.value), parseNum(yIn.value), parseNum(zIn.value)];
+      if (vals.some(isNaN)) {
+        fb.className = 'feedback feedback--error';
+        fb.textContent = `Bitte fülle alle drei Zahlenfelder (x, y, z) gültig aus.`;
+        return;
+      }
+
+      if (taskIdx === 2) {
+        const sameEl = document.getElementById('c2-2-same');
+        if (!sameEl || sameEl.value !== 'yz') {
+          fb.className = 'feedback feedback--error';
+          fb.textContent = `Wähle zusätzlich aus, welche beiden Koordinaten beim Strecken in x gleich bleiben.`;
+          return;
+        }
+      }
+
+      if (eqPt(vals, t.expected)) {
+        fb.className = 'feedback feedback--success';
+        fb.textContent = t.success;
+        appState.c2.activeTask = taskIdx;
+        appState.c2.solved[taskIdx] = true;
+        const badge = document.getElementById('c2-active-badge');
+        if (badge) badge.textContent = t.title;
+        const st = document.getElementById(`c2-status-${taskIdx}`);
+        if (st) { st.textContent = 'Gelöst'; st.className = 'tag tag--positive'; }
+        const sumCell = document.getElementById(`c2-sum-${taskIdx}`);
+        if (sumCell) sumCell.textContent = fmtPt(t.expected);
+        markGoalDone(t.goalId);
+        drawColab2();
+        saveState();
+      } else {
+        fb.className = 'feedback feedback--error';
+        fb.textContent = `Stimmt noch nicht: Deine Eingabe ${fmtPt(vals)} passt nicht zur Bewegung ab B = (1, −1, −1).`;
+      }
+    }
+
+    function checkColab2Reflection() {
+      const q1 = document.getElementById('c2-ref-q1');
+      const q2 = document.getElementById('c2-ref-q2');
+      const fb = document.getElementById('c2-fb-4');
+      if (!q1 || !q2 || !fb) return;
+
+      if (q1.value === 'z' && q2.value === 'y-change') {
+        fb.className = 'feedback feedback--success';
+        fb.textContent = `Genau! z = −1 bleibt bei allen drei Transformationen fest, und bei der Drehung springt B von y = −1 nach y = +1.`;
+        const st = document.getElementById('c2-status-4');
+        if (st) { st.textContent = 'Gelöst'; st.className = 'tag tag--positive'; }
+        markGoalDone('lz2_4');
+      } else {
+        fb.className = 'feedback feedback--error';
+        fb.textContent = `Überprüfe beide Aussagen anhand der Vergleichstabelle links.`;
+      }
+    }
+
+    function drawColab2() {
+      const canvas = document.getElementById('canvas-c2');
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.48;
+      const cy = h * 0.56;
+      const sc = Math.min(w, h) * 0.095;
+      const c2 = appState.c2;
+
+      drawAxes3D(ctx, c2.yaw, c2.pitch, cx, cy, sc, 3);
+
+      // Always draw dashed start cube
+      drawBox3D(ctx, UNIT_CUBE_VERTS, c2.yaw, c2.pitch, cx, cy, sc, {
+        wireframeOnly: true,
+        dashed: true,
+        strokeColor: getToken('--data-context'),
+        lineWidth: 1.5
+      });
+
+      const t = C2_TASKS[c2.activeTask];
+      const showMoved = c2.solved[c2.activeTask] && !c2.compareStart;
+
+      if (showMoved) {
+        const movedVerts = UNIT_CUBE_VERTS.map(v => transformPoint(v, t.cfg));
+        drawBox3D(ctx, movedVerts, c2.yaw, c2.pitch, cx, cy, sc, { lineWidth: 2.5 });
+        drawPointMarker(ctx, [1, -1, -1], 'B Start', getToken('--primary'), c2.yaw, c2.pitch, cx, cy, sc, 5);
+        drawPointMarker(ctx, movedVerts[1], 'B Neu', getToken('--data-2'), c2.yaw, c2.pitch, cx, cy, sc, 8);
+      } else {
+        drawBox3D(ctx, UNIT_CUBE_VERTS, c2.yaw, c2.pitch, cx, cy, sc, { lineWidth: 2.5 });
+        drawPointMarker(ctx, [1, -1, -1], 'B (1, −1, −1)', getToken('--data-2'), c2.yaw, c2.pitch, cx, cy, sc, 8);
+      }
+    }
+
+    // =========================================================================
+    // KAPITEL 3: COLAB 3 - ZWEI WEGE ZUR GARAGE
+    // =========================================================================
+    const C3_START = [1, 1, 1];
+    const C3_GOAL = [1, 0, 1];
+    const C3_SHIFT = [2, -1, 0];
+
+    function getColab3Trajectory(mode) {
+      if (mode === 'weg1') {
+        const p1 = rotateVec(C3_START, 'z', 90);
+        const p2 = [p1[0] + C3_SHIFT[0], p1[1] + C3_SHIFT[1], p1[2] + C3_SHIFT[2]];
+        return [C3_START, p1, p2];
+      }
+      if (mode === 'weg2') {
+        const p1 = [C3_START[0] + C3_SHIFT[0], C3_START[1] + C3_SHIFT[1], C3_START[2] + C3_SHIFT[2]];
+        const p2 = rotateVec(p1, 'z', 90);
+        return [C3_START, p1, p2];
+      }
+      if (mode === 'bonus') {
+        const v = appState.c3.bonusVector || C3_SHIFT;
+        const p1 = [C3_START[0] + v[0], C3_START[1] + v[1], C3_START[2] + v[2]];
+        const p2 = rotateVec(p1, 'z', 90);
+        return [C3_START, p1, p2];
+      }
+      return [C3_START];
+    }
+
+    function setColab3Mode(mode) {
+      appState.c3.mode = mode;
+      appState.c3.step = mode === 'compare' ? 2 : 0;
+
+      ['1', '2', 'compare', 'bonus'].forEach(k => {
+        const btn = document.getElementById(`c3-mode-${k}`);
+        const targetMode = k === '1' ? 'weg1' : (k === '2' ? 'weg2' : k);
+        if (btn) btn.classList.toggle('btn--primary', mode === targetMode);
+      });
+
+      const titles = {
+        weg1: `Weg 1 · Zuerst +90° drehen, dann um (2, −1, 0) verschieben`,
+        weg2: `Weg 2 · Zuerst um (2, −1, 0) verschieben, dann +90° drehen`,
+        compare: `Vergleich · Beide Wege und Endpunkte nebeneinander`,
+        bonus: `Bonus · Weg 2 mit neuem Verschiebungsvektor testen`
+      };
+      const tEl = document.getElementById('c3-viz-title');
+      if (tEl) tEl.textContent = titles[mode];
+
+      updateColab3Crumbs();
+      drawColab3();
+      saveState();
+    }
+
+    function stepColab3(delta, resetToStart) {
+      if (resetToStart) {
+        appState.c3.step = 0;
+      } else {
+        appState.c3.step = Math.max(0, Math.min(2, appState.c3.step + delta));
+      }
+      updateColab3Crumbs();
+      drawColab3();
+      saveState();
+    }
+
+    function updateColab3Crumbs() {
+      const c0 = document.getElementById('c3-crumb-0');
+      const c1 = document.getElementById('c3-crumb-1');
+      const c2 = document.getElementById('c3-crumb-2');
+      const backBtn = document.getElementById('c3-step-back');
+      const nextBtn = document.getElementById('c3-step-next');
+
+      if (appState.c3.mode === 'compare') {
+        if (c0) c0.textContent = '(1, 1, 1)';
+        if (c1) c1.textContent = 'W1:(−1,1,1) / W2:(3,0,1)';
+        if (c2) c2.textContent = 'W1:(1,0,1) / W2:(0,3,1)';
+        if (backBtn) backBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        return;
+      }
+
+      if (backBtn) backBtn.disabled = appState.c3.step <= 0;
+      if (nextBtn) nextBtn.disabled = appState.c3.step >= 2;
+
+      const traj = getColab3Trajectory(appState.c3.mode);
+      if (c0) c0.textContent = fmtPt(traj[0]);
+      if (c1) c1.textContent = appState.c3.step >= 1 ? fmtPt(traj[1]) : '…';
+      if (c2) c2.textContent = appState.c3.step >= 2 ? fmtPt(traj[2]) : '…';
+    }
+
+    function checkColab3Weg(which) {
+      const fb = document.getElementById(`c3-fb-${which}`);
+      if (!fb) return;
+
+      const p1 = [
+        parseNum(document.getElementById(`c3-w${which}-1x`).value),
+        parseNum(document.getElementById(`c3-w${which}-1y`).value),
+        parseNum(document.getElementById(`c3-w${which}-1z`).value)
+      ];
+      const p2 = [
+        parseNum(document.getElementById(`c3-w${which}-2x`).value),
+        parseNum(document.getElementById(`c3-w${which}-2y`).value),
+        parseNum(document.getElementById(`c3-w${which}-2z`).value)
+      ];
+
+      if (p1.some(isNaN) || p2.some(isNaN)) {
+        fb.className = 'feedback feedback--error';
+        fb.textContent = `Bitte trage alle sechs Koordinaten für Schritt 1 und Schritt 2 ein.`;
+        return;
+      }
+
+      const exp1 = which === 1 ? [-1, 1, 1] : [3, 0, 1];
+      const exp2 = which === 1 ? [1, 0, 1] : [0, 3, 1];
+
+      if (eqPt(p1, exp1) && eqPt(p2, exp2)) {
+        fb.className = 'feedback feedback--success';
+        if (which === 1) {
+          fb.textContent = `Richtig! Weg 1 landet bei (1, 0, 1) und trifft genau den grünen Ring der Garage.`;
+          markGoalDone('lz3_1');
+        } else {
+          fb.textContent = `Richtig vorhergesagt! Weg 2 führt über (3, 0, 1) nach (0, 3, 1) – er verfehlt die Garage.`;
+          markGoalDone('lz3_2');
+          setColab3Mode('weg2');
+          stepColab3(2, true);
+        }
+      } else {
+        fb.className = 'feedback feedback--error';
+        fb.textContent = `Prüfe die Schritte: Erst ${which === 1 ? 'Drehregel (−y, x, z)' : 'Addition +(2, −1, 0)'}, danach ${which === 1 ? 'Addition +(2, −1, 0)' : 'Drehregel (−y, x, z)'}.`;
+      }
+    }
+
+    function checkColab3Compare() {
+      const hitEl = document.getElementById('c3-cmp-hit');
+      const whyEl = document.getElementById('c3-cmp-why');
+      const fb = document.getElementById('c3-fb-compare');
+      if (!hitEl || !whyEl || !fb) return;
+
+      if (hitEl.value === 'weg1' && whyEl.value === 'rotates-vector') {
+        fb.className = 'feedback feedback--success';
+        fb.textContent = `Exakt! Bei Weg 2 drehst du den bereits verschobenen Punkt mit – der Vektor (2, −1) dreht sich mit zu (1, 2).`;
+        markGoalDone('lz3_3');
+        markGoalDone('lz3_4');
+        setColab3Mode('compare');
+      } else {
+        fb.className = 'feedback feedback--error';
+        fb.textContent = `Schau dir die beiden Pfeile im Modus «3 · Vergleich beider Wege» an.`;
+      }
+    }
+
+    function checkColab3Bonus() {
+      const vx = parseNum(document.getElementById('c3-bon-x').value);
+      const vy = parseNum(document.getElementById('c3-bon-y').value);
+      const vz = parseNum(document.getElementById('c3-bon-z').value);
+      const fb = document.getElementById('c3-fb-bonus');
+      if (!fb) return;
+
+      if ([vx, vy, vz].some(isNaN)) {
+        fb.className = 'feedback feedback--error';
+        fb.textContent = `Gib alle drei Komponenten des neuen Verschiebungsvektors ein.`;
+        return;
+      }
+
+      appState.c3.bonusVector = [vx, vy, vz];
+      appState.c3.mode = 'bonus';
+      appState.c3.step = 2;
+      setColab3Mode('bonus');
+      appState.c3.step = 2;
+      updateColab3Crumbs();
+      drawColab3();
+
+      if (eqPt([vx, vy, vz], [-1, -2, 0])) {
+        fb.className = 'feedback feedback--success';
+        fb.textContent = `Volltreffer! Rückwärts um −90° gibt (0, −1, 1); minus Start (1, 1, 1) ergibt (−1, −2, 0). Weg 2 trifft jetzt (1, 0, 1)!`;
+        markGoalDone('lz3_5');
+      } else {
+        const traj = getColab3Trajectory('bonus');
+        fb.className = 'feedback feedback--error';
+        fb.textContent = `Mit ${fmtPt([vx, vy, vz])} landet Weg 2 bei ${fmtPt(traj[2])} statt (1, 0, 1). Drehe (1, 0, 1) um −90° zurück: (y, −x, z) = (0, −1, 1).`;
+      }
+    }
+
+    function drawArrow2D(ctx, x1, y1, x2, y2, color) {
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const head = 10;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawArc2D(ctx, ox, oy, ptFrom, toX, toY, mapX, mapY, color) {
+      const r = Math.hypot(ptFrom[0], ptFrom[1]);
+      const a0 = Math.atan2(-ptFrom[1], ptFrom[0]); // canvas y is inverted
+      const a1 = a0 - Math.PI / 2; // +90 deg math = counter-clockwise = -PI/2 in canvas
+      const pxPerUnit = mapX(1) - mapX(0);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(ox, oy, r * pxPerUnit, a0, a1, true);
+      ctx.stroke();
+
+      // small arrowhead at end of arc
+      const ex = mapX(toX);
+      const ey = mapY(toY);
+      const tang = a1 - Math.PI / 2;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - 9 * Math.cos(tang - Math.PI / 6), ey - 9 * Math.sin(tang - Math.PI / 6));
+      ctx.lineTo(ex - 9 * Math.cos(tang + Math.PI / 6), ey - 9 * Math.sin(tang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDot2D(ctx, x, y, color, label, dx, dy) {
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = getToken('--outline');
+      ctx.stroke();
+
+      if (label) {
+        ctx.font = '700 11px "Space Grotesk", sans-serif';
+        const tw = ctx.measureText(label).width;
+        const lx = x + (dx || 8);
+        const ly = y + (dy || -8);
+        ctx.fillStyle = getToken('--surface-white');
+        ctx.fillRect(lx - 2, ly - 11, tw + 6, 15);
+        ctx.strokeStyle = getToken('--outline');
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(lx - 2, ly - 11, tw + 6, 15);
+        ctx.fillStyle = getToken('--on-surface');
+        ctx.fillText(label, lx + 1, ly);
+      }
+    }
+
+    function drawColab3() {
+      // 1. Top-down grid (-3 to +4)
+      const topCanvas = document.getElementById('canvas-c3-top');
+      const setupTop = setupCanvas(topCanvas);
+      if (setupTop) {
+        const { ctx, w, h } = setupTop;
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = 32;
+        const span = 7; // -3 to +4
+        const cell = Math.min((w - 2 * pad) / span, (h - 2 * pad) / span);
+        const left = (w - span * cell) / 2;
+        const top = (h - span * cell) / 2;
+        const mapX = (x) => left + (x - (-3)) * cell;
+        const mapY = (y) => top + (4 - y) * cell;
+
+        // Grid lines
+        ctx.strokeStyle = getToken('--outline-variant');
+        ctx.lineWidth = 1;
+        for (let i = -3; i <= 4; i++) {
+          ctx.beginPath(); ctx.moveTo(mapX(i), mapY(-3)); ctx.lineTo(mapX(i), mapY(4)); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(mapX(-3), mapY(i)); ctx.lineTo(mapX(4), mapY(i)); ctx.stroke();
+        }
+
+        // Axes
+        const ox = mapX(0);
+        const oy = mapY(0);
+        ctx.strokeStyle = getToken('--outline');
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(mapX(-3), oy); ctx.lineTo(mapX(4), oy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox, mapY(-3)); ctx.lineTo(ox, mapY(4)); ctx.stroke();
+
+        ctx.font = '600 11px "IBM Plex Mono", monospace';
+        ctx.fillStyle = getToken('--on-surface-variant');
+        for (let i = -3; i <= 4; i++) {
+          if (i !== 0) {
+            ctx.fillText(fmtNum(i), mapX(i) - 5, oy + 14);
+            ctx.fillText(fmtNum(i), ox - 18, mapY(i) + 4);
+          }
+        }
+        ctx.font = '700 12px "Space Grotesk", sans-serif';
+        ctx.fillStyle = getToken('--on-surface');
+        ctx.fillText('+x', mapX(4) - 12, oy - 6);
+        ctx.fillText('+y', ox + 6, mapY(4) + 12);
+
+        // Goal ring at (1, 0)
+        ctx.beginPath();
+        ctx.arc(mapX(1), mapY(0), 11, 0, Math.PI * 2);
+        ctx.strokeStyle = getToken('--garage-target');
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        const mode = appState.c3.mode;
+        const step = appState.c3.step;
+        const cRed = getToken('--data-1');
+        const cBlue = getToken('--data-2');
+
+        if (mode === 'weg1' || mode === 'compare') {
+          const t1 = getColab3Trajectory('weg1');
+          const showS = mode === 'compare' ? 2 : step;
+          if (showS >= 1) {
+            drawArc2D(ctx, ox, oy, t1[0], t1[1][0], t1[1][1], mapX, mapY, cRed);
+            drawDot2D(ctx, mapX(t1[1][0]), mapY(t1[1][1]), cRed, 'W1: (−1,1)', -62, -10);
+          }
+          if (showS >= 2) {
+            drawArrow2D(ctx, mapX(t1[1][0]), mapY(t1[1][1]), mapX(t1[2][0]), mapY(t1[2][1]), cRed);
+            drawDot2D(ctx, mapX(t1[2][0]), mapY(t1[2][1]), cRed, 'W1 Ziel (1,0)', 10, 16);
+          }
+        }
+
+        if (mode === 'weg2' || mode === 'compare') {
+          const t2 = getColab3Trajectory('weg2');
+          const showS = mode === 'compare' ? 2 : step;
+          if (showS >= 1) {
+            drawArrow2D(ctx, mapX(t2[0][0]), mapY(t2[0][1]), mapX(t2[1][0]), mapY(t2[1][1]), cBlue);
+            drawDot2D(ctx, mapX(t2[1][0]), mapY(t2[1][1]), cBlue, 'W2: (3,0)', -22, 20);
+          }
+          if (showS >= 2) {
+            drawArc2D(ctx, ox, oy, t2[1], t2[2][0], t2[2][1], mapX, mapY, cBlue);
+            drawDot2D(ctx, mapX(t2[2][0]), mapY(t2[2][1]), cBlue, 'W2 Ende (0,3)', 10, 4);
+          }
+        }
+
+        if (mode === 'bonus') {
+          const tb = getColab3Trajectory('bonus');
+          if (step >= 1) {
+            drawArrow2D(ctx, mapX(tb[0][0]), mapY(tb[0][1]), mapX(tb[1][0]), mapY(tb[1][1]), cBlue);
+            drawDot2D(ctx, mapX(tb[1][0]), mapY(tb[1][1]), cBlue, fmtPt(tb[1]), 8, 12);
+          }
+          if (step >= 2) {
+            drawArc2D(ctx, ox, oy, tb[1], tb[2][0], tb[2][1], mapX, mapY, cBlue);
+            drawDot2D(ctx, mapX(tb[2][0]), mapY(tb[2][1]), cBlue, fmtPt(tb[2]), 10, -8);
+          }
+        }
+
+        // Start point A(1, 1)
+        drawDot2D(ctx, mapX(1), mapY(1), getToken('--primary'), 'A (1,1)', 8, -10);
+      }
+
+      // 2. Synchronized 3D view
+      const c3d = document.getElementById('canvas-c3-3d');
+      const setup3 = setupCanvas(c3d);
+      if (setup3) {
+        const { ctx, w, h } = setup3;
+        ctx.clearRect(0, 0, w, h);
+        const cx = w * 0.48;
+        const cy = h * 0.56;
+        const sc = Math.min(w, h) * 0.088;
+        const c3 = appState.c3;
+
+        drawAxes3D(ctx, c3.yaw, c3.pitch, cx, cy, sc, 4);
+
+        // Target garage wireframe (Weg 1 final)
+        const goalVerts = UNIT_CUBE_VERTS.map(v => transformPoint(v, { axis: 'z', angle: 90, scale: 1, sx: 2, sy: -1, sz: 0 }));
+        drawBox3D(ctx, goalVerts, c3.yaw, c3.pitch, cx, cy, sc, {
+          wireframeOnly: true,
+          dashed: true,
+          strokeColor: getToken('--garage-target'),
+          lineWidth: 2
+        });
+
+        let activeVerts = UNIT_CUBE_VERTS;
+        const s = c3.step;
+        if (c3.mode === 'weg1' || c3.mode === 'compare') {
+          if (s === 1) activeVerts = UNIT_CUBE_VERTS.map(v => rotateVec(v, 'z', 90));
+          else if (s >= 2) activeVerts = goalVerts;
+        } else if (c3.mode === 'weg2') {
+          if (s >= 1) activeVerts = activeVerts.map(v => [v[0] + 2, v[1] - 1, v[2]]);
+          if (s >= 2) activeVerts = activeVerts.map(v => rotateVec(v, 'z', 90));
+        } else if (c3.mode === 'bonus') {
+          const bv = c3.bonusVector || C3_SHIFT;
+          if (s >= 1) activeVerts = activeVerts.map(v => [v[0] + bv[0], v[1] + bv[1], v[2] + bv[2]]);
+          if (s >= 2) activeVerts = activeVerts.map(v => rotateVec(v, 'z', 90));
+        }
+
+        drawBox3D(ctx, activeVerts, c3.yaw, c3.pitch, cx, cy, sc, { lineWidth: 2.5 });
+        drawPointMarker(ctx, activeVerts[6], 'A', c3.mode === 'weg1' ? getToken('--data-1') : getToken('--data-2'), c3.yaw, c3.pitch, cx, cy, sc, 7);
+        drawPointMarker(ctx, C3_GOAL, 'Ziel', getToken('--garage-target'), c3.yaw, c3.pitch, cx, cy, sc, 5);
+      }
+    }
+
+    // =========================================================================
+    // KAPITEL 4: COLAB 4 - L-FORM AUS 4 WÜRFELN
+    // =========================================================================
+    const L_START = [
+      { id: 'A', pos: [0, 0, 0] },
+      { id: 'B', pos: [1, 0, 0] },
+      { id: 'C', pos: [1, 1, 0] },
+      { id: 'D', pos: [1, 1, 1] }
+    ];
+
+    function getLPositions(stage) {
+      return L_START.map(item => {
+        const p0 = item.pos;
+        const p1 = rotateVec(p0, 'z', 90);
+        const p2 = [p1[0] + 3, p1[1] + 1, p1[2]];
+        const p3 = [p2[0] - 2, p2[1] - 2, p2[2]];
+        const list = [p0, p1, p2, p3];
+        return { id: item.id, pos: list[stage] };
+      });
+    }
+
+    function setColab4Stage(stage) {
+      appState.c4.stage = stage;
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`c4-stage-${i}`);
+        if (btn) btn.classList.toggle('btn--primary', i === stage);
+      }
+      const titles = [
+        `1 · Startlage der vier Würfel`,
+        `2 · Nach Vierteldrehung (+90° um z-Achse)`,
+        `3 · Nach Verschiebung um (3, 1, 0)`,
+        `4 · Bonus: D über dem Ursprung (0, 0, 1)`
+      ];
+      const tEl = document.getElementById('c4-viz-title');
+      if (tEl) tEl.textContent = titles[stage];
+      drawColab4();
+      saveState();
+    }
+
+    function renderColab4Table() {
+      const tbody = document.getElementById('c4-table-body');
+      if (!tbody) return;
+      const s0 = getLPositions(0);
+      const s1 = getLPositions(1);
+      const s2 = getLPositions(2);
+      tbody.innerHTML = L_START.map((item, i) => `
+        <tr>
+          <th scope="row"><strong>Würfel ${item.id}</strong></th>
+          <td class="num mono">${fmtPt(s0[i].pos)}</td>
+          <td class="num mono">${appState.completed['lz4_2'] ? fmtPt(s1[i].pos) : '…'}</td>
+          <td class="num mono">${appState.completed['lz4_3'] ? fmtPt(s2[i].pos) : '…'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function checkColab4Step(stepIdx) {
+      const fb = document.getElementById(`c4-fb-${stepIdx}`);
+      const st = document.getElementById(`c4-status-${stepIdx}`);
+      if (!fb) return;
+
+      if (stepIdx === 0) {
+        const sel = document.getElementById('c4-q1-sel');
+        if (sel && sel.value === 'stack-c') {
+          fb.className = 'feedback feedback--success';
+          fb.textContent = `Richtig! C und D teilen sich dasselbe (x, y) = (1, 1); C liegt unten bei z = 0, D oben bei z = 1.`;
+          if (st) { st.textContent = 'Gelöst'; st.className = 'tag tag--positive'; }
+          markGoalDone('lz4_1');
+          setColab4Stage(0);
+        } else {
+          fb.className = 'feedback feedback--error';
+          fb.textContent = `Schau in die Draufsicht: Welcher untere Würfel teilt sich das Feld mit D?`;
+        }
+      } else if (stepIdx === 1) {
+        const dVec = [
+          parseNum(document.getElementById('c4-r-dx').value),
+          parseNum(document.getElementById('c4-r-dy').value),
+          parseNum(document.getElementById('c4-r-dz').value)
+        ];
+        const bVec = [
+          parseNum(document.getElementById('c4-r-bx').value),
+          parseNum(document.getElementById('c4-r-by').value),
+          parseNum(document.getElementById('c4-r-bz').value)
+        ];
+        if (dVec.some(isNaN) || bVec.some(isNaN)) {
+          fb.className = 'feedback feedback--error';
+          fb.textContent = `Bitte alle Koordinaten für D' und B' ausfüllen.`;
+          return;
+        }
+        if (eqPt(dVec, [-1, 1, 1]) && eqPt(bVec, [0, 1, 0])) {
+          fb.className = 'feedback feedback--success';
+          fb.textContent = `Perfekt! D' = (−1, 1, 1) und B' = (0, 1, 0). Die ganze L-Form hat sich um +90° gedreht.`;
+          if (st) { st.textContent = 'Gelöst'; st.className = 'tag tag--positive'; }
+          markGoalDone('lz4_2');
+          renderColab4Table();
+          setColab4Stage(1);
+        } else {
+          fb.className = 'feedback feedback--error';
+          fb.textContent = `Rechne mit (−y, x, z): Aus D(1, 1, 1) wird (−1, 1, 1), aus B(1, 0, 0) wird (0, 1, 0).`;
+        }
+      } else if (stepIdx === 2) {
+        const aVec = [
+          parseNum(document.getElementById('c4-s-ax').value),
+          parseNum(document.getElementById('c4-s-ay').value),
+          parseNum(document.getElementById('c4-s-az').value)
+        ];
+        const dVec = [
+          parseNum(document.getElementById('c4-s-dx').value),
+          parseNum(document.getElementById('c4-s-dy').value),
+          parseNum(document.getElementById('c4-s-dz').value)
+        ];
+        const stackSel = document.getElementById('c4-stack-sel');
+        if (aVec.some(isNaN) || dVec.some(isNaN)) {
+          fb.className = 'feedback feedback--error';
+          fb.textContent = `Bitte alle Koordinaten für A'' und D'' eintragen.`;
+          return;
+        }
+        if (eqPt(aVec, [3, 1, 0]) && eqPt(dVec, [2, 2, 1]) && stackSel && stackSel.value === 'c0-d1') {
+          fb.className = 'feedback feedback--success';
+          fb.textContent = `Richtig! A'' = (3, 1, 0), B'' = (3, 2, 0), C'' = (2, 2, 0) und D'' = (2, 2, 1) bilden den Stapel bei (2, 2).`;
+          if (st) { st.textContent = 'Gelöst'; st.className = 'tag tag--positive'; }
+          markGoalDone('lz4_3');
+          markGoalDone('lz4_4');
+          renderColab4Table();
+          setColab4Stage(2);
+        } else {
+          fb.className = 'feedback feedback--error';
+          fb.textContent = `Addiere +(3, 1, 0) zu A'(0, 0, 0) und D'(−1, 1, 1) und prüfe die Stapelbeschriftung.`;
+        }
+      } else if (stepIdx === 3) {
+        const vVec = [
+          parseNum(document.getElementById('c4-b-vx').value),
+          parseNum(document.getElementById('c4-b-vy').value),
+          parseNum(document.getElementById('c4-b-vz').value)
+        ];
+        const aNew = [
+          parseNum(document.getElementById('c4-b-ax').value),
+          parseNum(document.getElementById('c4-b-ay').value),
+          parseNum(document.getElementById('c4-b-az').value)
+        ];
+        const cubeSel = document.getElementById('c4-b-cube');
+        if (vVec.some(isNaN) || aNew.some(isNaN)) {
+          fb.className = 'feedback feedback--error';
+          fb.textContent = `Bitte Vektor und neues A vollständig eingeben.`;
+          return;
+        }
+        if (eqPt(vVec, [-2, -2, 0]) && eqPt(aNew, [1, -1, 0]) && cubeSel && cubeSel.value === 'C') {
+          fb.className = 'feedback feedback--success';
+          fb.textContent = `Super! Vektor (−2, −2, 0) bringt D nach (0, 0, 1), A nach (1, −1, 0), und C steht bei (0, 0, 0).`;
+          if (st) { st.textContent = 'Gelöst'; st.className = 'tag tag--positive'; }
+          markGoalDone('lz4_5');
+          setColab4Stage(3);
+        } else {
+          fb.className = 'feedback feedback--error';
+          fb.textContent = `Rechne Ziel (0, 0, 1) minus D'' (2, 2, 1) = (−2, −2, 0). Welcher Würfel liegt direkt unter D?`;
+        }
+      }
+    }
+
+    function makeUnitBoxVerts(center) {
+      const [cx, cy, cz] = center;
+      const h = 0.5;
+      return [
+        [cx - h, cy - h, cz - h], [cx + h, cy - h, cz - h], [cx + h, cy + h, cz - h], [cx - h, cy + h, cz - h],
+        [cx - h, cy - h, cz + h], [cx + h, cy - h, cz + h], [cx + h, cy + h, cz + h], [cx - h, cy + h, cz + h]
+      ];
+    }
+
+    function drawColab4() {
+      const cubes = getLPositions(appState.c4.stage);
+
+      // 1. 3D View
+      const c3d = document.getElementById('canvas-c4-3d');
+      const setup3 = setupCanvas(c3d);
+      if (setup3) {
+        const { ctx, w, h } = setup3;
+        ctx.clearRect(0, 0, w, h);
+        const cx = w * 0.45;
+        const cy = h * 0.62;
+        const sc = Math.min(w, h) * 0.1;
+
+        drawAxes3D(ctx, appState.c4.yaw, appState.c4.pitch, cx, cy, sc, 4);
+
+        // Sort cubes back-to-front by camera depth of center
+        const sorted = cubes.map(item => ({
+          ...item,
+          depth: project3D(item.pos, appState.c4.yaw, appState.c4.pitch, cx, cy, sc).depth
+        })).sort((a, b) => b.depth - a.depth);
+
+        sorted.forEach(item => {
+          const isD = item.id === 'D';
+          const verts = makeUnitBoxVerts(item.pos);
+          drawBox3D(ctx, verts, appState.c4.yaw, appState.c4.pitch, cx, cy, sc, {
+            topColor: isD ? getToken('--cube-face-stack') : getToken('--cube-face-top'),
+            frontColor: isD ? getToken('--primary-container') : getToken('--cube-face-front'),
+            sideColor: isD ? getToken('--cube-face-stack') : getToken('--cube-face-side'),
+            lineWidth: 2
+          });
+          const p = project3D(item.pos, appState.c4.yaw, appState.c4.pitch, cx, cy, sc);
+          ctx.font = '700 13px "Space Grotesk", sans-serif';
+          ctx.fillStyle = getToken('--on-surface');
+          ctx.fillText(item.id, p.sx - 4, p.sy + 4);
+        });
+      }
+
+      // 2. Top-Down Draufsicht (-2 to +4)
+      const topC = document.getElementById('canvas-c4-top');
+      const setupT = setupCanvas(topC);
+      if (setupT) {
+        const { ctx, w, h } = setupT;
+        ctx.clearRect(0, 0, w, h);
+        const pad = 28;
+        const span = 6; // -2 to +4
+        const cell = Math.min((w - 2 * pad) / span, (h - 2 * pad) / span);
+        const left = (w - span * cell) / 2;
+        const top = (h - span * cell) / 2;
+        const mapX = (x) => left + (x - (-2)) * cell;
+        const mapY = (y) => top + (4 - y) * cell;
+
+        ctx.strokeStyle = getToken('--outline-variant');
+        ctx.lineWidth = 1;
+        for (let i = -2; i <= 4; i++) {
+          ctx.beginPath(); ctx.moveTo(mapX(i), mapY(-2)); ctx.lineTo(mapX(i), mapY(4)); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(mapX(-2), mapY(i)); ctx.lineTo(mapX(4), mapY(i)); ctx.stroke();
+        }
+
+        const ox = mapX(0);
+        const oy = mapY(0);
+        ctx.strokeStyle = getToken('--outline');
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(mapX(-2), oy); ctx.lineTo(mapX(4), oy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox, mapY(-2)); ctx.lineTo(ox, mapY(4)); ctx.stroke();
+
+        // Group cubes by (x, y)
+        const groups = {};
+        cubes.forEach(item => {
+          const key = `${Math.round(item.pos[0])},${Math.round(item.pos[1])}`;
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(item);
+        });
+
+        Object.values(groups).forEach(list => {
+          const base = list[0];
+          const gx = Math.round(base.pos[0]);
+          const gy = Math.round(base.pos[1]);
+          const sx = mapX(gx - 0.5);
+          const sy = mapY(gy + 0.5);
+          const isStack = list.length > 1;
+
+          ctx.fillStyle = isStack ? getToken('--primary-container') : getToken('--surface-container-low');
+          ctx.fillRect(sx, sy, cell, cell);
+          ctx.strokeStyle = getToken('--outline');
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(sx, sy, cell, cell);
+
+          ctx.fillStyle = getToken('--on-surface');
+          ctx.font = '700 11px "Space Grotesk", sans-serif';
+          if (isStack) {
+            ctx.fillText(`${list[0].id}(z=${list[0].pos[2]})`, sx + 4, sy + cell * 0.42);
+            ctx.fillText(`${list[1].id}(z=${list[1].pos[2]})`, sx + 4, sy + cell * 0.78);
+          } else {
+            ctx.fillText(`${base.id} (z=${base.pos[2]})`, sx + 4, sy + cell * 0.58);
+          }
+        });
+
+        // Origin crosshair
+        ctx.font = '700 11px "IBM Plex Mono", monospace';
+        ctx.fillStyle = getToken('--on-surface');
+        ctx.fillText('+x', mapX(4) - 14, oy - 5);
+        ctx.fillText('+y', ox + 5, mapY(4) + 12);
+      }
+    }
+
+    // =========================================================================
+    // KAPITEL 5: KURZCHECK QUIZ
+    // =========================================================================
+    const QUIZ_DATA = [
+      {
+        id: 'q1',
+        q: `1. Du drehst die 3D-Ansicht mit der Maus. Was passiert mit den Koordinaten einer Würfelecke?`,
+        opts: [
+          `Sie bleiben gleich – nur die Kameraperspektive ändert sich.`,
+          `x und y tauschen die Plätze.`,
+          `z wird negativ.`
+        ],
+        ans: 0,
+        explain: `Koordinaten gehören zum Objekt im Raum, nicht zur Blickrichtung.`
+      },
+      {
+        id: 'q2',
+        q: `2. Ein Punkt P = (2, −3, 4) wird um +90° um die z-Achse gedreht. Wo liegt P'?`,
+        opts: [
+          `(3, 2, 4)`,
+          `(−2, −3, 4)`,
+          `(3, 2, 0)`
+        ],
+        ans: 0,
+        explain: `Mit (x, y, z) → (−y, x, z) wird aus (2, −3, 4) der Punkt (−(−3), 2, 4) = (3, 2, 4).`
+      },
+      {
+        id: 'q3',
+        q: `3. Ein Würfel wird in x-Richtung mit Faktor 2 gestreckt. Was passiert mit Ecke (−1, 1, −1)?`,
+        opts: [
+          `Sie wandert nach (−2, 1, −1).`,
+          `Sie wandert nach (1, 1, −1).`,
+          `Sie wandert nach (−1, 2, −1).`
+        ],
+        ans: 0,
+        explain: `Nur x wird mit 2 multipliziert: 2 · (−1) = −2. y und z bleiben unverändert.`
+      },
+      {
+        id: 'q4',
+        q: `4. Warum erreichen «Erst drehen, dann verschieben» und «Erst verschieben, dann drehen» verschiedene Punkte?`,
+        opts: [
+          `Beim zweiten Weg wird der bereits verschobene Punkt gedreht – der Verschiebungspfeil dreht sich mit.`,
+          `Weil Verschieben beim zweiten Weg auch z verändert.`,
+          `Weil die Vierteldrehung beim zweiten Weg −90° statt +90° beträgt.`
+        ],
+        ans: 0,
+        explain: `Matrizen und Verschiebungen sind nicht kommutativ: Eine Drehung nach der Verschiebung dreht auch den Verschiebungsvektor.`
+      },
+      {
+        id: 'q5',
+        q: `5. In der Draufsicht auf eine L-Form siehst du ein Feld mit «C (z = 0)» und «D (z = 1)». Was bedeutet das?`,
+        opts: [
+          `Würfel D liegt genau über Würfel C; beide haben dasselbe (x, y).`,
+          `Würfel D ist um 1 Einheit nach rechts verschoben.`,
+          `C und D sind halb so gross wie normale Würfel.`
+        ],
+        ans: 0,
+        explain: `Zwei Würfel im selben Stapel haben identische x- und y-Koordinaten und unterscheiden sich nur in der Höhe z.`
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-questions');
+      if (!container) return;
+      container.innerHTML = '';
+
+      let score = 0;
+      QUIZ_DATA.forEach((item) => {
+        const chosen = appState.quizAnswers[item.id];
+        if (chosen === item.ans) score++;
+
+        const block = document.createElement('div');
+        block.style.display = 'grid';
+        block.style.gap = 'var(--space-sm)';
+        block.style.borderTop = '2px solid var(--outline-variant)';
+        block.style.paddingTop = 'var(--space-md)';
+
+        const title = document.createElement('strong');
+        title.textContent = item.q;
+        block.appendChild(title);
+
+        const grid = document.createElement('div');
+        grid.className = 'choice-grid';
+
+        item.opts.forEach((optText, oIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          if (chosen === oIdx) {
+            btn.classList.add(oIdx === item.ans ? 'is-correct' : 'is-wrong');
+          }
+          btn.textContent = optText;
+          btn.onclick = function() {
+            appState.quizAnswers[item.id] = oIdx;
+            renderQuiz();
+            saveState();
+          };
+          grid.appendChild(btn);
+        });
+        block.appendChild(grid);
+
+        if (chosen !== undefined) {
+          const fb = document.createElement('div');
+          fb.className = chosen === item.ans ? 'feedback feedback--success' : 'feedback feedback--error';
+          fb.textContent = (chosen === item.ans ? 'Richtig! ' : 'Nicht ganz: ') + item.explain;
+          block.appendChild(fb);
+        }
+
+        container.appendChild(block);
+      });
+
+      const scoreEl = document.getElementById('quiz-score-val');
+      if (scoreEl) scoreEl.textContent = `${score} / ${QUIZ_DATA.length}`;
+    }
+
+    // =========================================================================
+    // OVERVIEW & PROGRESS
+    // =========================================================================
+    function renderOverview() {
+      const grid = document.getElementById('lz-overview-grid');
+      if (!grid) return;
+
+      const groups = {};
+      LERNZIELE.forEach(lz => {
+        if (!groups[lz.group]) groups[lz.group] = [];
+        groups[lz.group].push(lz);
+      });
+
+      grid.innerHTML = Object.entries(groups).map(([gName, items]) => {
+        const doneCount = items.filter(i => appState.completed[i.id]).length;
+        return `
+          <article class="lz-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); border-bottom: var(--border-medium); padding-bottom: var(--space-xs);">
+              <strong>${gName}</strong>
+              <span class="tag ${doneCount === items.length ? 'tag--positive' : ''}">${doneCount} / ${items.length}</span>
+            </div>
+            <ul class="lz-list">
+              ${items.map((item, idx) => {
+                const done = !!appState.completed[item.id];
+                return `
+                  <li class="lz-item ${done ? 'is-done' : ''}">
+                    <span class="lz-box" aria-hidden="true">${done ? '✓' : (item.bonus ? 'B' : idx + 1)}</span>
+                    <span>${item.text}</span>
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+          </article>
+        `;
+      }).join('');
+
+      const totalDone = LERNZIELE.filter(i => appState.completed[i.id]).length;
+      const totalEl = document.getElementById('total-progress-val');
+      if (totalEl) totalEl.textContent = `${totalDone} / ${LERNZIELE.length}`;
+
+      const capCounts = [1, 2, 3, 4].map(c => {
+        const sub = LERNZIELE.filter(l => l.id.startsWith(`lz${c}_`));
+        return sub.filter(l => appState.completed[l.id]).length;
+      });
+      capCounts.forEach((cnt, idx) => {
+        const el = document.getElementById(`k${idx + 1}-progress-val`);
+        if (el) el.textContent = `${cnt} / 5`;
+      });
+    }
+
+    function handleResetAll(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Nochmal klicken zum Löschen';
+        btn.classList.add('btn--active');
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Fortschritt zurücksetzen';
+      btn.classList.remove('btn--active');
+
+      appState.completed = {};
+      appState.c2.solved = [false, false, false, false];
+      appState.quizAnswers = {};
+      appState.c3.bonusVector = null;
+
+      // Reset visible statuses and inputs
+      [0, 1, 2, 3, 4].forEach(i => {
+        const st = document.getElementById(`c2-status-${i}`);
+        if (st) { st.textContent = 'Offen'; st.className = 'tag'; }
+        const fb = document.getElementById(`c2-fb-${i}`);
+        if (fb) { fb.textContent = ''; fb.className = 'feedback'; }
+      });
+      [0, 1, 2, 3].forEach(i => {
+        const sum = document.getElementById(`c2-sum-${i}`);
+        if (sum) sum.textContent = '?';
+        const st4 = document.getElementById(`c4-status-${i}`);
+        if (st4) { st4.textContent = 'Offen'; st4.className = 'tag'; }
+        const fb4 = document.getElementById(`c4-fb-${i}`);
+        if (fb4) { fb4.textContent = ''; fb4.className = 'feedback'; }
+      });
+      ['c3-fb-1', 'c3-fb-2', 'c3-fb-compare', 'c3-fb-bonus'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = ''; el.className = 'feedback'; }
+      });
+
+      renderOverview();
+      renderColab4Table();
+      renderQuiz();
+      setColab1Mission(0);
+      setColab3Mode('weg1');
+      setColab4Stage(0);
+      drawColab2();
+      saveState();
+    }
+
+    // =========================================================================
+    // INIT & RESIZE
+    // =========================================================================
+    function redrawAllCanvases() {
+      drawOriginCanvas();
+      drawColab1();
+      drawColab2();
+      drawColab3();
+      drawColab4();
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.completed) appState.completed = saved.completed;
+            if (typeof saved.originStep === 'number') appState.originStep = saved.originStep;
+            if (saved.c1) Object.assign(appState.c1, saved.c1);
+            if (saved.c2) Object.assign(appState.c2, saved.c2);
+            if (saved.c3) Object.assign(appState.c3, saved.c3);
+            if (saved.c4) Object.assign(appState.c4, saved.c4);
+            if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
+          }
+        }
+      } catch (e) {
+        // Fallback cleanly to fresh initial state
+      }
+
+      // Bind camera drag & keyboard navigation
+      bindDragAndKeys(
+        document.getElementById('canvas-origin'),
+        () => originCam,
+        (y, p) => { originCam.yaw = y; originCam.pitch = p; },
+        drawOriginCanvas
+      );
+      bindDragAndKeys(
+        document.getElementById('canvas-c1'),
+        () => ({ yaw: appState.c1.yaw, pitch: appState.c1.pitch }),
+        (y, p) => { appState.c1.yaw = y; appState.c1.pitch = p; },
+        drawColab1
+      );
+      bindDragAndKeys(
+        document.getElementById('canvas-c2'),
+        () => ({ yaw: appState.c2.yaw, pitch: appState.c2.pitch }),
+        (y, p) => { appState.c2.yaw = y; appState.c2.pitch = p; },
+        drawColab2
+      );
+      bindDragAndKeys(
+        document.getElementById('canvas-c3-3d'),
+        () => ({ yaw: appState.c3.yaw, pitch: appState.c3.pitch }),
+        (y, p) => { appState.c3.yaw = y; appState.c3.pitch = p; },
+        drawColab3
+      );
+      bindDragAndKeys(
+        document.getElementById('canvas-c4-3d'),
+        () => ({ yaw: appState.c4.yaw, pitch: appState.c4.pitch }),
+        (y, p) => { appState.c4.yaw = y; appState.c4.pitch = p; },
+        drawColab4
+      );
+
+      // Restore solved badges in C2 & C4
+      C2_TASKS.forEach((t, idx) => {
+        if (appState.c2.solved[idx]) {
+          const st = document.getElementById(`c2-status-${idx}`);
+          if (st) { st.textContent = 'Gelöst'; st.className = 'tag tag--positive'; }
+          const sum = document.getElementById(`c2-sum-${idx}`);
+          if (sum) sum.textContent = fmtPt(t.expected);
+        }
+      });
+      if (appState.completed['lz2_4']) {
+        const st4 = document.getElementById('c2-status-4');
+        if (st4) { st4.textContent = 'Gelöst'; st4.className = 'tag tag--positive'; }
+      }
+      ['lz4_1', 'lz4_2', 'lz4_3', 'lz4_5'].forEach((id, idx) => {
+        if (appState.completed[id]) {
+          const st = document.getElementById(`c4-status-${idx}`);
+          if (st) { st.textContent = 'Gelöst'; st.className = 'tag tag--positive'; }
+        }
+      });
+
+      renderOverview();
+      setOriginStep(appState.originStep);
+      setColab1Mission(appState.c1.mission);
+      setColab3Mode(appState.c3.mode);
+      renderColab4Table();
+      setColab4Stage(appState.c4.stage);
+      renderQuiz();
+      redrawAllCanvases();
+
+      window.addEventListener('resize', redrawAllCanvases);
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (e) {
+        // Ignore
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
